@@ -11,7 +11,7 @@
   const timeOf=session=>{
     const raw=session&& (session.debut||session.date||session.fin);
     const parsed=typeof raw==='string'
-      ? (/^\\d{10,13}$/.test(raw.trim())?Number(raw):Date.parse(raw))
+      ? (/^\d{10,13}$/.test(raw.trim())?Number(raw):Date.parse(raw))
       : Number(raw);
     return Number.isFinite(parsed)?parsed:0;
   };
