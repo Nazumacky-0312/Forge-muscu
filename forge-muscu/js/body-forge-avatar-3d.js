@@ -221,6 +221,7 @@ function mount(container,initial){
     raf=requestAnimationFrame(animate);
     if(avatar)avatar.rotation.y+=(targetRotation-avatar.rotation.y)*.09;
     const h=avatar?.userData.bodyHeight||1.7;
+    container.dataset.avatarZoom=targetDistance.toFixed(2);
     const wantedZ=targetDistance;
     camera.position.z+=(wantedZ-camera.position.z)*.08;
     renderer.render(scene,camera);
