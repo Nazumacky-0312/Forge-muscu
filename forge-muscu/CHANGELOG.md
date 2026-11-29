@@ -125,3 +125,13 @@ La branche reste en brouillon. La connexion e-mail réelle, la synchronisation m
 - Les séries d'échauffement sont exclues des volumes statistiques et des défis.
 - Les tendances utilisent uniquement les séries de travail chargées (1 à 12 répétitions) et signalent clairement que le 1RM est estimé.
 - Cache PWA incrémenté à v43 ; test Playwright mobile/desktop ajouté.
+
+
+## 29 novembre 2026 — Refonte visuelle du Body Forge 3D
+
+- Reprise des matériaux anatomiques en rendu physique : muscles mats et mieux modelés, peau translucide plus lisible, finition de surface plus douce.
+- Éclairage studio retravaillé avec lumière principale, contre-jour, remplissage et ombres douces.
+- Ajout d'un socle discret et d'une ombre de contact pour mieux ancrer le corps dans la scène.
+- Fond studio profond avec halo, sans modifier la géométrie anatomique source ni les données de rang.
+- Conservation de l'accent vert unique sur les groupes suivis, des deux modèles, des vues avant/arrière et des interactions tactiles.
+- Cache PWA incrémenté à v44 ; test visuel ajouté au contrôle Body Forge mobile/desktop.
