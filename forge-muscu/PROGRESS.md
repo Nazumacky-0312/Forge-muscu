@@ -212,3 +212,11 @@ Continuer depuis la branche `forge-avatar-3d-integration`. Ne pas fusionner les 
 - Comparaison des six dernières expositions avec affichage du meilleur 1RM estimé par séance.
 - Exclusion des échauffements dans les volumes de statistiques et les défis.
 - Contrôle automatisé mobile/desktop ajouté ; publication en attente de CI.
+
+
+## Mise à jour du 29 novembre 2026 — Rendu Body Forge 3D
+
+- Refonte de la présentation 3D : matériaux physiques, peau translucide, éclairage studio, ombres et socle.
+- Préservation des modèles masculin/féminin et du surlignage musculaire vert unique.
+- Ajout d'une vérification automatisée du style studio au test avatar.
+- À valider : CI mobile/desktop et publication Pages.

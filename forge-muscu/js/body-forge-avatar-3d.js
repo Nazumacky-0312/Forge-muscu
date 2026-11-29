@@ -21,8 +21,9 @@ try {
 }
 
 const ACTIVE_MUSCLE_COLOR='#c5f36b';
-const BASE_COLOR='#87939d';
-const SKIN_COLOR='#aeb8c2';
+const BASE_COLOR='#788792';
+const SKIN_COLOR='#c3cbd2';
+const STUDIO_ACCENT='#b8c5ce';
 const MUSCLE_GROUP={
   abdominal_muscles:'abs', intercostals_l:'abs', intercostals_r:'abs',
   back_muscles_l:'back', back_muscles_r:'back',
@@ -70,9 +71,9 @@ function makeAnatomy(source,ranks){
     let systemRoot=node;
     while(systemRoot&&systemRoot!==model&&systemRoot.parent!==model)systemRoot=systemRoot.parent;
     if(systemRoot?.name==='skin'){
-      node.material=new THREE.MeshStandardMaterial({
-        color:SKIN_COLOR,roughness:.66,metalness:.01,transparent:true,opacity:.16,
-        depthWrite:false,side:THREE.DoubleSide
+      node.material=new THREE.MeshPhysicalMaterial({
+        color:SKIN_COLOR,roughness:.58,metalness:0,transparent:true,opacity:.2,
+        depthWrite:false,side:THREE.DoubleSide,clearcoat:.08,clearcoatRoughness:.72
       });
       node.renderOrder=2;
       node.raycast=()=>{};
@@ -85,8 +86,12 @@ function makeAnatomy(source,ranks){
     while(owner&&owner!==model&&!Object.prototype.hasOwnProperty.call(MUSCLE_GROUP,owner.name))owner=owner.parent;
     if(!owner||owner===model)return;
     const color=rankColor(owner.name,ranks);
-    node.material=new THREE.MeshStandardMaterial({
-      color,roughness:.68,metalness:.01,side:THREE.DoubleSide
+    const highlighted=color===ACTIVE_MUSCLE_COLOR;
+    node.material=new THREE.MeshPhysicalMaterial({
+      color,roughness:highlighted?.42:.56,metalness:0,side:THREE.DoubleSide,
+      clearcoat:highlighted?.22:.12,clearcoatRoughness:.62,
+      emissive:highlighted?ACTIVE_MUSCLE_COLOR:'#000000',
+      emissiveIntensity:highlighted?.045:0
     });
     node.renderOrder=1;
     node.castShadow=true;
@@ -108,29 +113,53 @@ function mount(container,initial){
   if(container.__forge3d?.dispose)container.__forge3d.dispose();
   const width=Math.max(220,container.clientWidth||300),height=Math.max(320,container.clientHeight||390);
   const scene=new THREE.Scene();
-  scene.background=new THREE.Color('#151d25');
+  scene.background=null;
   const camera=new THREE.PerspectiveCamera(31,width/height,.01,100);
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.4));
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));
   renderer.setSize(width,height);
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.18;
+  renderer.toneMappingExposure=1.04;
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   container.replaceChildren(renderer.domElement);
-  const hemi=new THREE.HemisphereLight('#f3f6fa','#46515b',2.25);scene.add(hemi);
-  const keyLight=new THREE.DirectionalLight('#fff4e8',3.1);keyLight.position.set(-2.8,4.2,4);scene.add(keyLight);
-  const fill=new THREE.DirectionalLight('#a9c1d5',1.2);fill.position.set(3,2,-3);scene.add(fill);
-  const rim=new THREE.DirectionalLight('#d9e3eb',1.05);rim.position.set(-1,2,-4);scene.add(rim);
-  const front=new THREE.DirectionalLight('#ffffff',.85);front.position.set(0,1,5);scene.add(front);
-  const ground=new THREE.Mesh(new THREE.CircleGeometry(.72,64),new THREE.MeshStandardMaterial({color:'#202a33',roughness:.9,metalness:.05}));
-  ground.rotation.x=-Math.PI/2;ground.position.y=-.018;ground.scale.set(1.3,1.3,1);scene.add(ground);
+  const hemi=new THREE.HemisphereLight('#edf3f7','#303b45',1.55);scene.add(hemi);
+  const keyLight=new THREE.DirectionalLight('#fff2e4',2.65);
+  keyLight.position.set(-2.8,4.5,3.8);keyLight.castShadow=true;
+  keyLight.shadow.mapSize.set(1024,1024);
+  keyLight.shadow.camera.left=-2;keyLight.shadow.camera.right=2;keyLight.shadow.camera.top=2.2;keyLight.shadow.camera.bottom=-.2;
+  keyLight.shadow.camera.near=.1;keyLight.shadow.camera.far=12;
+  keyLight.shadow.camera.updateProjectionMatrix();
+  keyLight.shadow.bias=-.00018;keyLight.shadow.normalBias=.025;
+  scene.add(keyLight);
+  const fill=new THREE.DirectionalLight('#b7c9d8',.92);fill.position.set(3,2,-3);scene.add(fill);
+  const rim=new THREE.DirectionalLight('#e4edf4',1.65);rim.position.set(-1,2.4,-4);scene.add(rim);
+  const front=new THREE.DirectionalLight('#ffffff',.52);front.position.set(0,1,5);scene.add(front);
+  const ground=new THREE.Mesh(new THREE.CircleGeometry(.82,80),new THREE.MeshPhysicalMaterial({color:'#202a33',roughness:.72,metalness:.08,clearcoat:.18}));
+  ground.rotation.x=-Math.PI/2;ground.position.y=-.026;ground.scale.set(1.2,1.2,1);ground.receiveShadow=true;scene.add(ground);
+  const pedestal=new THREE.Mesh(new THREE.CylinderGeometry(.43,.47,.035,72),new THREE.MeshPhysicalMaterial({color:'#303c46',roughness:.48,metalness:.22,clearcoat:.3}));
+  pedestal.position.y=-.012;pedestal.receiveShadow=true;pedestal.castShadow=true;scene.add(pedestal);
+  const rimRing=new THREE.Mesh(new THREE.TorusGeometry(.435,.008,8,80),new THREE.MeshStandardMaterial({color:STUDIO_ACCENT,roughness:.42,metalness:.28}));
+  rimRing.rotation.x=Math.PI/2;rimRing.position.y=.008;scene.add(rimRing);
+  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=256;shadowCanvas.height=256;
+  const shadowContext=shadowCanvas.getContext('2d');
+  const shadowGradient=shadowContext.createRadialGradient(128,128,8,128,128,124);
+  shadowGradient.addColorStop(0,'rgba(0,0,0,.42)');shadowGradient.addColorStop(.48,'rgba(0,0,0,.2)');shadowGradient.addColorStop(1,'rgba(0,0,0,0)');
+  shadowContext.fillStyle=shadowGradient;shadowContext.fillRect(0,0,256,256);
+  const contactShadow=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.25),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false,opacity:.72}));
+  contactShadow.rotation.x=-Math.PI/2;contactShadow.position.y=.012;contactShadow.renderOrder=1;scene.add(contactShadow);
   let sex=initial.sex==='f'?'f':'m',ranks=initial.ranks||{},avatar=null,disposed=false,loadingToken=0,raf=0;
   let targetRotation=0,targetDistance=2.7,dragging=false,lastX=0;
   const pointers=new Map();let pinchStart=0,pinchDistance=targetDistance;
   const status=document.createElement('div');status.className='forge-avatar-model-status';status.textContent='Chargement du modèle anatomique…';container.append(status);
   function frameModel(model,modelSex){
     avatar=model;scene.add(avatar);
-    container.dataset.avatarLoaded='true';container.dataset.avatarSex=modelSex==='f'?'female':'male';container.dataset.muscleMeshes=String(model.userData.muscleCount||0);delete container.dataset.avatarError;
+    container.dataset.avatarLoaded='true';container.dataset.avatarSex=modelSex==='f'?'female':'male';
+    container.dataset.muscleMeshes=String(model.userData.muscleCount||0);
+    container.dataset.skinMeshes=String(model.userData.skinMeshCount||0);
+    container.dataset.avatarRenderStyle='studio-v2';
+    delete container.dataset.avatarError;
     const h=avatar.userData.bodyHeight||1.7;
     const targetY=h*.51;
     camera.position.set(0,targetY+h*.035,h*1.95);
@@ -245,7 +274,7 @@ function mount(container,initial){
       canvas.removeEventListener('pointerup',pointerUp);canvas.removeEventListener('pointercancel',pointerCancel);
       canvas.removeEventListener('wheel',wheel);
       if(avatar){scene.remove(avatar);avatar.traverse(n=>{if(n.isMesh&&n.material)n.material.dispose();});}
-      renderer.dispose();delete container.dataset.avatarLoaded;delete container.dataset.avatarSex;delete container.dataset.muscleMeshes;container.replaceChildren();
+      renderer.dispose();delete container.dataset.avatarLoaded;delete container.dataset.avatarSex;delete container.dataset.muscleMeshes;delete container.dataset.skinMeshes;delete container.dataset.avatarRenderStyle;container.replaceChildren();
     }
   };
   container.__forge3d=api;return api;
