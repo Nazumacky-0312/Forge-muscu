@@ -170,3 +170,13 @@ Continuer depuis la branche `forge-avatar-3d-integration`. Ne pas fusionner les 
 - PR #10 : ajout d'un premier bilan local de progression dans l'écran Coach, fondé sur les séries réellement validées.
 - Le bilan compare les dernières expositions d'un même exercice, tient compte des RPE/RIR renseignés et affiche un 1RM estimé uniquement lorsqu'une série chargée permet le calcul.
 - Les contrôles CI mobile/desktop et le contrôle de publication restent à effectuer. La PR n'est pas fusionnée et la production n'est pas modifiée.
+
+
+## Mise à jour du 29 novembre 2026 — démonstrations 3D animées
+
+- Intégration d'un lecteur Three.js / GLTF pour charger à la demande des animations 3D riggées issues du catalogue Kimorel (100 modèles CC0 1.0).
+- Correspondance des principaux exercices de musculation, renforcement et mobilité ; les exercices non associés conservent leurs médias existants.
+- Contrôles de lecture/pause, redémarrage, vitesse, rotation et zoom ; chargement différé et solution de repli en cas d'échec WebGL ou réseau.
+- Cache PWA v37 : mise en cache à la demande des GLB déjà consultés et du moteur Three.js, sans télécharger les 100 modèles au premier lancement.
+- Les assets Kimorel sont des prévisualisations éducatives en attente de revue visuelle ; aucune validation clinique n'est revendiquée.
+- En attente : tests mobile/desktop et publication Pages.

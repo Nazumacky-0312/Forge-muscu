@@ -1,0 +1,70 @@
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const root = path.resolve(process.env.FORGE_SITE || 'public');
+const port = 4191;
+
+(async () => {
+  const server = http.createServer((req, res) => {
+    const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1:' + port).pathname);
+    const file = path.resolve(root, '.' + pathname);
+    if (file !== root && !file.startsWith(root + path.sep)) { res.writeHead(403).end(); return; }
+    const target = fs.existsSync(file) && fs.statSync(file).isDirectory() ? path.join(file, 'index.html') : file;
+    fs.readFile(target, (err, data) => {
+      if (err) { res.writeHead(404).end('Not found'); return; }
+      const ext = path.extname(target);
+      const mime = ext === '.html' ? 'text/html; charset=utf-8' : ext === '.js' ? 'text/javascript; charset=utf-8' : ext === '.css' ? 'text/css; charset=utf-8' : 'application/octet-stream';
+      res.writeHead(200, { 'Content-Type': mime }); res.end(data);
+    });
+  });
+  await new Promise(resolve => server.listen(port, '127.0.0.1', resolve));
+  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader'] });
+  const errors = [];
+  try {
+    for (const viewport of [{ name: 'mobile', width: 390, height: 844 }, { name: 'desktop', width: 1365, height: 900 }]) {
+      const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, serviceWorkers: 'block' });
+      const page = await context.newPage();
+      page.setDefaultTimeout(45000);
+      page.on('pageerror', error => errors.push(viewport.name + ': ' + error.message));
+      await page.goto('http://127.0.0.1:' + port + '/#/exercices', { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => window.FM?.exercice3D?.resolve && window.FM?.EXERCICES?.length);
+      const info = await page.evaluate(() => {
+        const ex = window.FM.EXERCICES.find(item => window.FM.exercice3D.has(item));
+        if (!ex) return null;
+        return { id: ex.id, name: ex.nom, slug: window.FM.exercice3D.resolve(ex), catalogSize: window.FM.exercice3D.catalogSize };
+      });
+      if (!info) throw new Error('Aucun exercice Forge n’est associé à une animation 3D sur ' + viewport.name);
+      if (info.catalogSize !== 100) throw new Error('Le catalogue 3D attendu de 100 mouvements est incomplet.');
+      await page.evaluate(id => {
+        const ex = window.FM.EX[id];
+        const viewer = window.FM.exercice3D.createViewer(ex);
+        viewer.id = 'forge-3d-smoke-viewer';
+        document.body.append(viewer);
+      }, info.id);
+      const viewer = page.locator('#forge-3d-smoke-viewer');
+      await viewer.waitFor();
+      await viewer.scrollIntoViewIfNeeded();
+      await viewer.getByRole('button', { name: /Pause|Lire/ }).waitFor();
+      await viewer.getByRole('combobox', { name: 'Vitesse de l’animation' }).waitFor();
+      await page.waitForFunction(() => {
+        const root = document.querySelector('#forge-3d-smoke-viewer');
+        return !!root?.querySelector('canvas') || !!root?.querySelector('.forge-exercise-3d-unavailable');
+      }, undefined, { timeout: 45000 });
+      const loaded = await viewer.locator('canvas').count();
+      if (!loaded) throw new Error('Le modèle 3D ne s’est pas rendu pour ' + info.name + ' sur ' + viewport.name);
+      await viewer.getByRole('button', { name: 'Pause' }).click();
+      await viewer.getByRole('button', { name: 'Lire' }).click();
+      await viewer.getByRole('combobox', { name: 'Vitesse de l’animation' }).selectOption('0.5');
+      const stage = await viewer.locator('.forge-exercise-3d-stage').boundingBox();
+      if (!stage || stage.width > viewport.width) throw new Error('Le lecteur 3D déborde sur ' + viewport.name);
+      await context.close();
+    }
+    if (errors.length) throw new Error(errors.join('\n'));
+    console.log('Animated 3D exercise viewer passed on mobile and desktop.');
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

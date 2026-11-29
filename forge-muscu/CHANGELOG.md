@@ -1,3 +1,11 @@
+## 29 novembre 2026 — Démonstrations 3D animées
+
+- Ajout d'un lecteur de véritables animations 3D riggées sur les fiches d'exercices compatibles.
+- Contrôles : lecture/pause, redémarrage, vitesse, rotation et zoom.
+- Catalogue source : 100 modèles Kimorel, CC0 1.0, chargés individuellement depuis un commit figé ; les autres exercices gardent leur illustration/vidéo actuelle.
+- Chargement différé, solution de repli si le WebGL ou le réseau échoue et cache PWA à la demande (v37).
+- Prévisualisations éducatives non validées cliniquement ; contrôle visuel et tests CI avant publication.
+
 ## 29 novembre 2026 — Bilan personnalisé du Coach Forge
 
 - Ajout d'un panneau qui analyse les dernières expositions aux exercices réellement enregistrées.
