@@ -11,3 +11,7 @@
 .forge-exercise-3d-unavailable .forge-exercise-3d-error{position:static}
 @media(max-width:520px){.forge-exercise-3d-stage{height:330px}.forge-exercise-3d-hint{width:100%;margin-left:0}}
 @media(prefers-reduced-motion:reduce){.forge-exercise-3d-stage{scroll-behavior:auto}}
+
+.forge-exercise-3d-icon{min-width:40px;padding-inline:0;font-size:1.15rem;font-weight:700}
+.forge-exercise-3d-stage canvas{outline:none;cursor:grab;touch-action:none}
+.forge-exercise-3d-stage canvas:focus-visible{outline:2px solid var(--accent,#c5f36b);outline-offset:-3px}
