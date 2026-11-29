@@ -248,7 +248,8 @@
   FM.exercice3D = {
     catalogSize: ALL.length,
     resolve,
-    has(ex) { return !!resolve(ex); }
+    has(ex) { return !!resolve(ex); },
+    createViewer(ex) { const slug = resolve(ex); return slug ? makeViewer(ex, slug) : null; }
   };
   FM.animationExercice = function (ex, compact) {
     const slug = resolve(ex);
