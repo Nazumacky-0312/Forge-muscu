@@ -45,6 +45,7 @@ const port = 4191;
       }, info.id);
       const viewer = page.locator('#forge-3d-smoke-viewer');
       await viewer.waitFor();
+      await viewer.scrollIntoViewIfNeeded();
       await viewer.getByRole('button', { name: /Pause|Lire/ }).waitFor();
       await viewer.getByRole('combobox', { name: 'Vitesse de l’animation' }).waitFor();
       await page.waitForFunction(() => {
