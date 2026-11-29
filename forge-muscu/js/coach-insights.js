@@ -10,7 +10,9 @@
   };
   const timeOf=session=>{
     const raw=session&& (session.debut||session.date||session.fin);
-    const parsed=typeof raw==='string'?Date.parse(raw):Number(raw);
+    const parsed=typeof raw==='string'
+      ? (/^\\d{10,13}$/.test(raw.trim())?Number(raw):Date.parse(raw))
+      : Number(raw);
     return Number.isFinite(parsed)?parsed:0;
   };
   const workingSets=item=>(item&&Array.isArray(item.series)?item.series:[]).filter(set=>
@@ -42,82 +44,24 @@
         if(!sets.length)return;
         const valid=sets.map(set=>({set,oneRm:estimatedMax(set)})).filter(row=>row.oneRm!==null);
         const best=valid.reduce((top,row)=>!top||row.oneRm>top.oneRm?row:top,null);
-        const row={
-          time,
-          name:exercise.nom||item.exId,
-          id:item.exId,
-          sets:sets.length,
-          best:best&&best.set,
-          oneRm:best&&best.oneRm,
-          topRpe:sets.reduce((top,set)=>number(set.rpe)===null?top:Math.max(top,Number(set.rpe)),-Infinity),
-          lowRir:sets.reduce((low,set)=>number(set.rir)===null?low:Math.min(low,Number(set.rir)),Infinity)
-        };
-        if(!history.has(item.exId))history.set(item.exId,[]);
-        history.get(item.exId).push(row);
+        if(!history.has(item.exId))history.set(item.exId,new Map());
+        const exposures=history.get(item.exId);
+        let row=exposures.get(time);
+        if(!row){
+          row={time,name:exercise.nom||item.exId,id:item.exId,sets:0,best:null,oneRm:null,topRpe:-Infinity,lowRir:Infinity};
+          exposures.set(time,row);
+        }
+        row.sets+=sets.length;
+        if(best&&(!row.best||best.oneRm>row.oneRm)){row.best=best.set;row.oneRm=best.oneRm;}
+        sets.forEach(set=>{
+          const rpe=number(set.rpe),rir=number(set.rir);
+          if(rpe!==null)row.topRpe=Math.max(row.topRpe,rpe);
+          if(rir!==null)row.lowRir=Math.min(row.lowRir,rir);
+        });
       });
     });
-    return [...history.values()].map(rows=>rows.sort((a,b)=>a.time-b.time)).sort((a,b)=>b[b.length-1].time-a[a.length-1].time);
+    return [...history.values()]
+      .map(exposures=>[...exposures.values()].sort((a,b)=>a.time-b.time))
+      .sort((a,b)=>b[b.length-1].time-a[a.length-1].time);
   }
 
-  function advice(rows){
-    const latest=rows[rows.length-1];
-    const previous=rows.length>1?rows[rows.length-2]:null;
-    const effortHigh=latest.topRpe>=9||(latest.lowRir!==Infinity&&latest.lowRir<=1);
-    if(!latest.best)return 'Charge non comparable : conserve ton suivi habituel et cherche d’abord des répétitions propres.';
-    if(effortHigh)return 'Effort récent très élevé (RPE/RIR) : conserve cette charge à la prochaine exposition et cherche une exécution maîtrisée.';
-    if(!previous||latest.oneRm===null||previous.oneRm===null)return 'Pas encore assez d’historique comparable. Reprends cette charge et essaie de gagner 1 répétition propre.';
-    const change=(latest.oneRm-previous.oneRm)/previous.oneRm*100;
-    if(change>1.5)return 'Progression détectée par rapport à ta séance précédente. Consolide ce niveau avant de chercher une nouvelle hausse.';
-    if(change< -3)return 'Performance en baisse sur cette exposition. Ne force pas une hausse : vérifie sommeil, récupération et conditions de séance.';
-    return 'Performance globalement stable. Essaie de gagner 1 répétition propre avant d’augmenter la charge.';
-  }
-
-  function makePanel(app){
-    const panel=el('section','forge-coach-insights');
-    panel.setAttribute('aria-labelledby','forge-coach-insights-title');
-    const heading=el('div','forge-coach-insights-heading');
-    heading.append(el('div','forge-coach-insights-kicker','BILAN PERSONNALISÉ'),el('h2','', 'Tes dernières performances'));
-    panel.append(heading);
-    const sessions=collect(app&&app.etat);
-    const count=(app&&app.etat&&Array.isArray(app.etat.seances)?app.etat.seances:[]).length;
-    if(!sessions.length){
-      panel.append(el('p','forge-coach-insights-empty',count?'Aucune série de travail comparable trouvée. Enregistre tes charges et répétitions pour obtenir des conseils basés sur ton historique.':'Enregistre ta première séance pour que Coach Forge puisse analyser tes performances réelles.'));
-      return panel;
-    }
-    panel.append(el('p','forge-coach-insights-subtitle','Conseils calculés à partir de tes séries validées, sans inventer de statistiques.'));
-    const list=el('div','forge-coach-insights-list');
-    sessions.slice(0,4).forEach(rows=>{
-      const latest=rows[rows.length-1];
-      const card=el('article','forge-coach-insight-card');
-      const top=el('div','forge-coach-insight-top');
-      top.append(el('strong','',latest.name),el('span','',formatDate(latest.time)));
-      card.append(top);
-      const metrics=el('div','forge-coach-insight-metrics');
-      metrics.append(el('span','',latest.best?formatWeight(latest.best.kg)+' × '+latest.best.reps+' reps':'Charge non renseignée'));
-      metrics.append(el('span','',latest.sets+' série'+(latest.sets>1?'s':'')+' validée'+(latest.sets>1?'s':'')));
-      if(latest.oneRm!==null)metrics.append(el('span','', '1RM estimé : '+formatWeight(latest.oneRm)));
-      card.append(metrics,el('p','forge-coach-insight-advice',advice(rows)));
-      if(rows.length>1&&latest.oneRm!==null&&rows[rows.length-2].oneRm!==null){
-        const prev=rows[rows.length-2].oneRm;
-        const delta=(latest.oneRm-prev)/prev*100;
-        const label=delta>1.5?'En hausse':delta< -3?'En baisse':'Stable';
-        card.append(el('span','forge-coach-insight-trend',label+' · '+(delta>0?'+':'')+delta.toLocaleString('fr-FR',{maximumFractionDigits:1})+' % estimé'));
-      }else{
-        card.append(el('span','forge-coach-insight-trend','Première référence enregistrée'));
-      }
-      list.append(card);
-    });
-    panel.append(list);
-    const note=el('p','forge-coach-insights-note','Le 1RM affiché est une estimation mathématique à partir d’une série chargée, pas une mesure réelle. Les comparaisons sont pertinentes surtout pour le même exercice et le même matériel.');
-    panel.append(note);
-    return panel;
-  }
-
-  const original=FM.vues.coach;
-  FM.vues.coach=function(app,...args){
-    const view=original.call(this,app,...args);
-    const hero=view.querySelector('.coach-hero');
-    if(hero)hero.after(makePanel(app));
-    return view;
-  };
-})(window);
