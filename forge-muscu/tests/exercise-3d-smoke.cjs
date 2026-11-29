@@ -30,12 +30,29 @@ const port = 4191;
       page.on('pageerror', error => errors.push(viewport.name + ': ' + error.message));
       await page.goto('http://127.0.0.1:' + port + '/#/exercices', { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => window.FM?.exercice3D?.resolve && window.FM?.EXERCICES?.length);
+      const coverage = await page.evaluate(() => {
+        const exercises = window.FM.EXERCICES || [];
+        const mapped = exercises.filter(item => window.FM.exercice3D.has(item));
+        return { total: exercises.length, mapped: mapped.length, variants: mapped.filter(item => window.FM.exercice3D.isVariant(item)).length };
+      });
+      if (coverage.mapped < 60) throw new Error('Couverture 3D insuffisante : ' + coverage.mapped + '/' + coverage.total + ' exercices associés (objectif : 60).');
+      if (coverage.variants < 28) throw new Error('Les variantes 3D ne sont pas toutes signalées : ' + coverage.variants);
+      const notes = await page.evaluate(() => {
+        const variantViewer = window.FM.exercice3D.createViewer(window.FM.EX.presse_pecs);
+        const exactViewer = window.FM.exercice3D.createViewer(window.FM.EX.dc_barre);
+        return {
+          variant: !!variantViewer.querySelector('.forge-exercise-3d-variant-note'),
+          exact: !exactViewer.querySelector('.forge-exercise-3d-variant-note')
+        };
+      });
+      if (!notes.variant || !notes.exact) throw new Error('Les notes de variante 3D ne distinguent pas correctement les mouvements exacts et approchants.');
       const info = await page.evaluate(() => {
         const ex = window.FM.EXERCICES.find(item => window.FM.exercice3D.has(item));
         if (!ex) return null;
         return { id: ex.id, name: ex.nom, slug: window.FM.exercice3D.resolve(ex), catalogSize: window.FM.exercice3D.catalogSize };
       });
       if (!info) throw new Error('Aucun exercice Forge n’est associé à une animation 3D sur ' + viewport.name);
+      console.log('Couverture ' + viewport.name + ' : ' + coverage.mapped + '/' + coverage.total + ' exercices, dont ' + coverage.variants + ' variantes signalées.');
       if (info.catalogSize !== 100) throw new Error('Le catalogue 3D attendu de 100 mouvements est incomplet.');
       await page.evaluate(id => {
         const ex = window.FM.EX[id];

@@ -59,6 +59,59 @@
     'step-up': ['step up', 'montée sur banc', 'montées sur banc'],
     'wall-sit': ['chaise contre mur', 'wall sit']
   };
+  // Correspondances par identifiant de l'exercice Forge : elles évitent les oublis
+  // dus aux accents, aux synonymes ou aux variantes de nom.
+  const ID_MODELS = {
+    ecarte_halteres: 'dumbbell-chest-fly',
+    oiseau: 'dumbbell-reverse-fly',
+    rowing_haltere: 'bent-over-dumbbell-row',
+    rowing_barre: 'barbell-bent-over-row',
+    curl_poignets: 'dumbbell-wrist-curl',
+    ext_poignets: 'dumbbell-reverse-wrist-curl',
+    suspension: 'dead-hang',
+    squat_pdc: 'bodyweight-squat',
+    hip_thrust: 'hip-thrust',
+    hip_uni: 'single-leg-glute-bridge',
+    mollets_assis: 'seated-calf-raise',
+    releve_sol: 'straight-leg-raise',
+    roulette: 'ab-wheel-rollout',
+    planche: 'forearm-plank',
+    dead_bug: 'dead-bug',
+    pallof: 'band-pallof-press'
+  };
+  // Pour ces cas, l'animation montre le geste proche mais pas exactement
+  // le matériel ou la variante enregistrée. L'interface le signale explicitement.
+  const ID_VARIANTS = {
+    dc_halteres: { slug: 'dumbbell-floor-press', note: 'Poussée avec haltères illustrée au sol ; le banc et l’amplitude complète ne sont pas reproduits.' },
+    di_halteres: { slug: 'dumbbell-floor-press', note: 'Poussée avec haltères illustrée à plat au sol ; l’inclinaison du banc n’est pas reproduite.' },
+    di_barre: { slug: 'barbell-bench-press', note: 'Poussée à la barre illustrée à plat ; l’inclinaison du banc n’est pas reproduite.' },
+    curl_marteau: { slug: 'dumbbell-biceps-curl', note: 'Flexion du coude illustrée ; la prise marteau neutre n’est pas reproduite.' },
+    marteau_poulie: { slug: 'dumbbell-biceps-curl', note: 'Flexion du coude illustrée avec haltère ; la corde et la prise marteau ne sont pas reproduites.' },
+    marteau_elastique: { slug: 'dumbbell-biceps-curl', note: 'Flexion du coude illustrée avec haltère ; la résistance élastique et la prise marteau ne sont pas reproduites.' },
+    curl_inverse: { slug: 'dumbbell-biceps-curl', note: 'Flexion du coude illustrée ; la prise pronation du curl inversé n’est pas reproduite.' },
+    crunch: { slug: 'curl-up', note: 'Flexion du tronc illustrée par un curl-up ; l’amplitude du crunch n’est pas exactement reproduite.' },
+    crunch_poulie: { slug: 'curl-up', note: 'Flexion du tronc illustrée sans poulie ni charge externe.' },
+    woodchop: { slug: 'seated-trunk-rotation', note: 'Rotation du tronc illustrée assis ; la position debout et la trajectoire diagonale à la poulie ne sont pas reproduites.' },
+    presse_pecs: { slug: 'barbell-bench-press', note: 'Geste de poussée horizontale illustré à la barre ; la fiche reste une presse machine.' },
+    pompes_inclinees: { slug: 'push-up', note: 'Animation de pompe classique ; l’inclinaison des mains n’est pas reproduite.' },
+    pompes_declinees: { slug: 'push-up', note: 'Animation de pompe classique ; l’élévation des pieds n’est pas reproduite.' },
+    ecarte_poulie: { slug: 'dumbbell-chest-fly', note: 'Même mouvement d’écarté, illustré avec haltères plutôt qu’à la poulie.' },
+    pec_deck: { slug: 'dumbbell-chest-fly', note: 'Mouvement d’écarté illustré au sol avec haltères ; la machine n’est pas reproduite.' },
+    presse_epaules: { slug: 'dumbbell-shoulder-press', note: 'Même poussée verticale, illustrée avec haltères plutôt qu’à la machine.' },
+    lat_poulie: { slug: 'dumbbell-lateral-raise', note: 'Même élévation latérale, illustrée avec haltère plutôt qu’à la poulie.' },
+    lat_elastique: { slug: 'dumbbell-lateral-raise', note: 'Même élévation latérale, illustrée avec haltère plutôt qu’avec élastique.' },
+    face_pull: { slug: 'band-face-pull', note: 'Même tirage vers le visage, illustré avec élastique plutôt qu’à la poulie.' },
+    pec_deck_inverse: { slug: 'dumbbell-reverse-fly', note: 'Même mouvement d’arrière d’épaule, illustré avec haltères.' },
+    tirage_vertical: { slug: 'pull-up', note: 'Tirage vertical illustré en traction au poids du corps ; la poulie n’est pas reproduite.' },
+    tirage_elastique: { slug: 'pull-up', note: 'Tirage vertical illustré en traction au poids du corps ; l’élastique n’est pas reproduit.' },
+    rowing_poulie: { slug: 'band-row', note: 'Même tirage horizontal, illustré avec élastique plutôt qu’à la poulie.' },
+    triceps_poulie: { slug: 'band-triceps-pushdown', note: 'Même extension des coudes, illustrée avec élastique plutôt qu’à la poulie.' },
+    pompes_serrees: { slug: 'push-up', note: 'Animation de pompe classique ; le placement serré des mains n’est pas reproduit.' },
+    goblet: { slug: 'bodyweight-squat', note: 'Mouvement de squat illustré sans haltère tenu contre la poitrine.' },
+    rdl_barre: { slug: 'dumbbell-romanian-deadlift', note: 'Même charnière de hanche, illustrée avec haltères plutôt qu’avec barre.' },
+    leg_curl: { slug: 'prone-hamstring-curl', note: 'Même flexion de genou, illustrée au sol ; la machine n’est pas reproduite.' }
+  };
+
   const ALL = [
     'ab-wheel-rollout','ankle-dorsiflexion-rock','band-ankle-dorsiflexion','band-ankle-plantarflexion','band-chest-press','band-external-rotation','band-face-pull','band-hip-adduction','band-internal-rotation','band-pallof-press','band-pull-apart','band-row','band-terminal-knee-extension','band-triceps-pushdown','barbell-back-squat','barbell-bench-press','barbell-bent-over-row','barbell-conventional-deadlift','barbell-front-squat','barbell-good-morning','barbell-overhead-press','bench-dip','bent-over-dumbbell-row','bicycle-crunch','bird-dog','bodyweight-squat','bulgarian-split-squat','cat-cow','cervical-lateral-flexion','cervical-rotation','childs-pose','chin-tuck','curl-up','dead-bug','dead-hang','dumbbell-biceps-curl','dumbbell-chest-fly','dumbbell-floor-press','dumbbell-front-raise','dumbbell-lateral-raise','dumbbell-pullover','dumbbell-reverse-fly','dumbbell-reverse-wrist-curl','dumbbell-romanian-deadlift','dumbbell-shoulder-press','dumbbell-side-bend','dumbbell-triceps-kickback','dumbbell-wrist-curl','fire-hydrant','forearm-plank','forearm-wall-slide','glute-bridge','half-kneeling-hip-flexor-stretch','hanging-knee-raise','hip-thrust','hollow-body-hold','inverted-row','landmine-press','landmine-row','lateral-lunge','lying-triceps-extension','ninety-ninety-hip-rotation','overhead-triceps-extension','pike-push-up','prone-hamstring-curl','prone-hip-extension','pull-up','push-up','quadruped-hip-extension','quadruped-thoracic-rotation','reverse-crunch','reverse-lunge','scapular-retraction','seated-band-hamstring-curl','seated-calf-raise','seated-knee-extension','seated-trunk-rotation','shoulder-pendulum','side-lying-clamshell','side-lying-dumbbell-external-rotation','side-lying-hip-abduction','side-plank','single-leg-glute-bridge','single-leg-romanian-deadlift','sit-to-stand','split-squat','standing-calf-raise','standing-hamstring-stretch','standing-hip-abduction','standing-hip-extension','standing-hip-flexion','step-up','straight-leg-raise','superman','supine-heel-slide','supine-pelvic-tilt','supine-serratus-punch','supine-trunk-rotation','thoracic-open-book','wall-sit'
   ];
@@ -67,6 +120,9 @@
   const known = new Set(ALL);
   function resolve(ex) {
     if (!ex) return null;
+    const id = String(ex.id || '');
+    if (ID_MODELS[id]) return ID_MODELS[id];
+    if (ID_VARIANTS[id]) return ID_VARIANTS[id].slug;
     const name = normalize(ex.nom || ex.name || '');
     if (byAlias.has(name)) return byAlias.get(name);
     const english = name.replace(/\s+/g, '-');
@@ -111,6 +167,8 @@
     const stage = node('div', 'forge-exercise-3d-stage');
     const status = node('div', 'forge-exercise-3d-status', 'Préparation de la démonstration 3D…');
     stage.append(status);
+    const variant = ID_VARIANTS[String(ex.id || '')];
+    const variantNote = variant ? node('p', 'forge-exercise-3d-variant-note', 'Animation indicative : ' + variant.note) : null;
     const fallback = node('div', 'forge-exercise-3d-fallback');
     if (typeof original === 'function') {
       const visual = original.call(FM, ex, false);
@@ -129,7 +187,9 @@
     const resetView = node('button', 'btn petit', 'Vue initiale'); resetView.type = 'button'; resetView.disabled = true;
     const hint = node('span', 'forge-exercise-3d-hint', 'Glisse pour tourner · Pince ou utilise − / + pour zoomer');
     toolbar.append(play, restart, speed, zoomOut, zoomIn, resetView, hint);
-    shell.append(stage, toolbar, fallback);
+    shell.append(stage, toolbar);
+    if (variantNote) shell.append(variantNote);
+    shell.append(fallback);
     let disposed = false, raf = 0, renderer, observer, resize, mixer, action, camera, scene, model, THREE;
     let playing = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let rotation = 0, targetRotation = 0, distance = 3.6, dragging = false, lastX = 0;
@@ -249,6 +309,7 @@
           stage.replaceChildren(node('div','forge-exercise-3d-error','La démonstration 3D n’a pas pu être chargée. La fiche classique reste disponible.'));
           shell.classList.add('forge-exercise-3d-unavailable');
           toolbar.hidden = true;
+          if (variantNote) variantNote.hidden = true;
           fallback.hidden = false;
         }
       }
@@ -278,6 +339,7 @@
     catalogSize: ALL.length,
     resolve,
     has(ex) { return !!resolve(ex); },
+    isVariant(ex) { return !!ID_VARIANTS[String(ex?.id || '')]; },
     createViewer(ex) { const slug = resolve(ex); return slug ? makeViewer(ex, slug) : null; }
   };
   FM.animationExercice = function (ex, compact) {

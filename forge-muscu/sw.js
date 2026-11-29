@@ -1,5 +1,5 @@
 /* Hors ligne. Change VERSION après toute modification d'un fichier. */
-const VERSION = 'forge-muscu-v38';
+const VERSION = 'forge-muscu-v39';
 const FICHIERS = [
   "./","index.html","manifest.webmanifest","css/styles.css","css/liftoff.css","css/coach.css","css/navigation.css","css/premium.css","css/start-ranks.css","css/body-forge-avatar-3d.css","css/progress-photos.css","css/progression-hub.css","css/recovery.css","css/bar-calculator.css","css/nutrition-favorites.css","css/workout-structures.css","css/exercise-library.css","css/exercise-3d.css",
   "js/data.js","js/program.js","js/progression.js","js/store.js","js/timer.js","js/ui.js","js/charts.js",

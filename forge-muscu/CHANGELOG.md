@@ -1,3 +1,11 @@
+
+## 29 novembre 2026 — Couverture 3D étendue
+
+- Association par identifiant stable des exercices Forge, en plus des noms et synonymes.
+- Couverture élargie à 60 exercices sur les 72 de la bibliothèque de base ; les correspondances de mouvement dont le matériel ou la variante diffère sont explicitement signalées dans la fiche.
+- Ajout des démonstrations pour les écartés haltères, oiseau, rowing barre/haltère, flexion/extension des poignets, suspension, squat poids du corps, hip thrust, pont fessier unilatéral, mollets assis, relevés de jambes, roue abdominale, planche, dead bug et Pallof press.
+- Les mouvements sans animation réellement équivalente restent sur leur illustration actuelle plutôt que d'afficher un geste trompeur.
+- Contrôle CI de la couverture et du nombre de variantes signalées ; cache PWA v39.
 ## 29 novembre 2026 — Démonstrations 3D animées
 
 - Ajout d'un lecteur de véritables animations 3D riggées sur les fiches d'exercices compatibles.
