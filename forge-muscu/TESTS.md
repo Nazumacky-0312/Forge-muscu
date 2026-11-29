@@ -104,3 +104,6 @@ Le poste distant était hors ligne et le navigateur cloud était indisponible fa
 ## Body Forge — rendu studio 3D
 
 Le test `tests/body-forge-avatar-smoke.cjs` vérifie également la présence du fond studio et, lorsque le modèle GLB est chargé, l'activation du rendu `studio-v2`. Les contrôles existants couvrent le fallback, les deux morphologies, les vues, le zoom, les détails musculaires et le responsive.
+
+
+- Stabilisation de la capture pleine page du scénario de séance : délai étendu et animations CSS neutralisées pour limiter les échecs intermittents de screenshot en CI.
