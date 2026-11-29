@@ -117,9 +117,12 @@
   function appendWeeklyMuscleLoad(panel,app){
     const section=el('section','forge-coach-weekly-load');
     section.setAttribute('aria-labelledby','forge-coach-weekly-load-title');
-    section.append(el('div','forge-coach-weekly-head',
-      el('div','forge-coach-insights-kicker','RÉPARTITION DE L’ENTRAÎNEMENT'),
-      el('h3','','Volume musculaire sur 7 jours')));
+    const head=el('div','forge-coach-weekly-head');
+    head.append(el('div','forge-coach-insights-kicker','RÉPARTITION DE L’ENTRAÎNEMENT'));
+    const title=el('h3','','Volume musculaire sur 7 jours');
+    title.id='forge-coach-weekly-load-title';
+    head.append(title);
+    section.append(head);
     section.append(el('p','forge-coach-weekly-intro','Compare tes séries validées cette semaine aux 7 jours précédents. Une série principale compte 1 ; une sollicitation secondaire compte 0,5.'));
     const rows=collectWeeklyMuscleLoad(app&&app.etat);
     if(!rows.length){
