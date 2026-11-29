@@ -250,7 +250,7 @@ const mime = {
         if (!(await page.locator('.forge-body-exercise-result').first().innerText()).includes('LP')) {
           throw new Error('Le rang par exercice doit afficher les Lift Points.');
         }
-        await page.screenshot({ path: `/tmp/forge-seance-${viewport.name}-body-forge.png`, fullPage: true });
+        await page.screenshot({ path: `/tmp/forge-seance-${viewport.name}-body-forge.png`, fullPage: true, timeout: 20000, animations: 'disabled' });
         await page.goto(`http://127.0.0.1:${port}/#/programme`, { waitUntil: 'domcontentloaded' });
         await page.locator('.forge-seance-panel h2').first().waitFor();
 
