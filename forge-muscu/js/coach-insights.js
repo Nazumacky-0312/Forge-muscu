@@ -87,7 +87,7 @@
     (Array.isArray(state&&state.seances)?state.seances:[]).forEach(session=>{
       const raw=session&&(session.debut||session.date||session.fin||session.createdAt);
       if(raw===null||raw===undefined||raw==='')return;
-      let time=typeof raw==='string'&&/^\\d{10,13}$/.test(raw.trim())?Number(raw):Number(raw);
+      let time=Number(raw);
       if(!Number.isFinite(time)||time<=0)time=Date.parse(raw);
       if(!Number.isFinite(time)||time<=0)return;
       if(time<1e12)time*=1000;
