@@ -177,9 +177,10 @@
         if (!clip || clip.duration <= 0) throw new Error('Animation absente dans ce modèle.');
         const bounds = new THREE.Box3().setFromObject(model);
         const size = bounds.getSize(new THREE.Vector3()), center = bounds.getCenter(new THREE.Vector3());
-        const scale = 1.72 / Math.max(size.y, .01);
+        const scale = 1.72 / Math.max(size.x, size.y, size.z, .01);
         model.scale.setScalar(scale);
         model.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
+        const targetY = Math.max(.18, size.y * scale * .48);
         model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
         scene.add(model);
         mixer = new THREE.AnimationMixer(model);
@@ -188,8 +189,8 @@
         action.timeScale = Number(speed.value);
         action.play();
         action.paused = !playing;
-        camera.position.set(2.65, 1.5, distance);
-        camera.lookAt(0, .83, 0);
+        camera.position.set(2.65, targetY + .65, distance);
+        camera.lookAt(0, targetY, 0);
         const fit = () => {
           if (!renderer || disposed) return;
           const width = Math.max(220, stage.clientWidth || 320), height = Math.max(240, stage.clientHeight || 360);
@@ -212,7 +213,7 @@
           model.rotation.y = rotation;
           camera.position.x = Math.sin(rotation) * distance;
           camera.position.z = Math.cos(rotation) * distance;
-          camera.lookAt(0,.83,0);
+          camera.lookAt(0,targetY,0);
           if (playing) mixer.update(1/60);
           renderer.render(scene,camera);
         };
