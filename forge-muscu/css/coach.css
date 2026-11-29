@@ -83,3 +83,22 @@
 .forge-exercises-heading .btn{flex:0 0 auto;white-space:nowrap}
 .forge-3d-frames{background:radial-gradient(ellipse at 50% 70%,#303a43,#10161e 72%)}
 .forge-3d-frame{padding:8px}
+
+/* Bilan personnalisé : tendances calculées depuis l'historique réel. */
+.forge-coach-insights{margin:0 0 20px;padding:17px;border:1px solid var(--bord);border-radius:20px;background:linear-gradient(145deg,#19242d,#10171f);box-shadow:0 14px 36px #0002}
+.forge-coach-insights-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:8px}
+.forge-coach-insights-kicker{color:var(--accent,#c5f36b);font-size:.62rem;font-weight:900;letter-spacing:.13em}
+.forge-coach-insights h2{margin:5px 0 0;font-size:1.05rem;letter-spacing:-.02em}
+.forge-coach-insights-subtitle,.forge-coach-insights-empty{margin:8px 0 13px;color:var(--doux);font-size:.78rem;line-height:1.5}
+.forge-coach-insights-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.forge-coach-insight-card{min-width:0;padding:12px;border:1px solid var(--bord);border-radius:14px;background:#0d141b}
+.forge-coach-insight-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.forge-coach-insight-top strong{font-size:.82rem;line-height:1.35}
+.forge-coach-insight-top span{flex:0 0 auto;color:var(--doux);font-size:.66rem}
+.forge-coach-insight-metrics{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}
+.forge-coach-insight-metrics span{padding:5px 7px;border-radius:8px;background:#ffffff09;color:#dbe4e9;font-size:.68rem}
+.forge-coach-insight-advice{margin:8px 0;color:#dce5e9;font-size:.75rem;line-height:1.5}
+.forge-coach-insight-trend{display:inline-flex;color:var(--accent,#c5f36b);font-size:.67rem;font-weight:800}
+.forge-coach-insights-note{margin:12px 0 0;color:var(--doux);font-size:.65rem;line-height:1.45}
+@media(max-width:620px){.forge-coach-insights{padding:14px}.forge-coach-insights-list{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.forge-coach-insights *{scroll-behavior:auto!important}}
