@@ -163,3 +163,10 @@ Continuer depuis la branche `forge-avatar-3d-integration`. Ne pas fusionner les 
 - Favoris enregistrés sur l’appareil avec vue filtrée et commandes accessibles.
 - Cache PWA incrémenté à v35 ; test Playwright dédié ajouté au workflow.
 - À valider sur la candidate : test de bibliothèque et suites existantes, contrôles CI, puis publication si tous les contrôles passent.
+
+
+## Mise à jour du 29 novembre 2026 — Coach personnalisé
+
+- PR #10 : ajout d'un premier bilan local de progression dans l'écran Coach, fondé sur les séries réellement validées.
+- Le bilan compare les dernières expositions d'un même exercice, tient compte des RPE/RIR renseignés et affiche un 1RM estimé uniquement lorsqu'une série chargée permet le calcul.
+- Les contrôles CI mobile/desktop et le contrôle de publication restent à effectuer. La PR n'est pas fusionnée et la production n'est pas modifiée.
