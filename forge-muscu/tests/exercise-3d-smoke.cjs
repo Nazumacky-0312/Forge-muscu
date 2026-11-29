@@ -37,6 +37,15 @@ const port = 4191;
       });
       if (coverage.mapped < 60) throw new Error('Couverture 3D insuffisante : ' + coverage.mapped + '/' + coverage.total + ' exercices associés (objectif : 60).');
       if (coverage.variants < 28) throw new Error('Les variantes 3D ne sont pas toutes signalées : ' + coverage.variants);
+      const notes = await page.evaluate(() => {
+        const variantViewer = window.FM.exercice3D.createViewer(window.FM.EX.presse_pecs);
+        const exactViewer = window.FM.exercice3D.createViewer(window.FM.EX.dc_barre);
+        return {
+          variant: !!variantViewer.querySelector('.forge-exercise-3d-variant-note'),
+          exact: !exactViewer.querySelector('.forge-exercise-3d-variant-note')
+        };
+      });
+      if (!notes.variant || !notes.exact) throw new Error('Les notes de variante 3D ne distinguent pas correctement les mouvements exacts et approchants.');
       const info = await page.evaluate(() => {
         const ex = window.FM.EXERCICES.find(item => window.FM.exercice3D.has(item));
         if (!ex) return null;
