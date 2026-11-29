@@ -34,5 +34,6 @@
 
 .forge-avatar-3d-stage canvas{touch-action:none;outline:none}
 .forge-avatar-3d-stage canvas:focus-visible{outline:2px solid var(--accent,#c5f36b);outline-offset:-3px}
-.forge-avatar-3d-zoom{display:flex;justify-content:center;gap:8px;margin:8px 0 12px}
+.forge-avatar-3d-zoom{display:none;justify-content:center;gap:8px;margin:8px 0 12px}
+.forge-avatar-card.is-3d-ready .forge-avatar-3d-zoom{display:flex}
 .forge-avatar-3d-zoom .forge-avatar-choice{min-width:44px;min-height:42px}
