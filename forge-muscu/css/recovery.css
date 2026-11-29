@@ -29,3 +29,5 @@
 .forge-recovery-neglected{padding:13px 15px;border:1px solid rgba(228,189,76,.28);border-radius:12px;background:rgba(228,189,76,.06)}
 .forge-recovery-neglected strong{color:#e4bd4c;font-size:.84rem}
 .forge-recovery-neglected p{margin:5px 0 0;color:var(--muted,#aab0b8);font-size:.78rem;line-height:1.5}
+
+.forge-recovery-breakdown{color:var(--muted,#aab0b8);font-size:.7rem;line-height:1.35}
