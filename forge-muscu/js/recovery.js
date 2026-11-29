@@ -55,7 +55,9 @@
           if(age<=3*DAY){
             stat.sets72+=equivalent;
             if(sets.some(set=>{
-              const rpe=Number(set.rpe),rir=Number(set.rir);
+              const hasRpe=set.rpe!==null&&set.rpe!==undefined&&set.rpe!=='';
+              const hasRir=set.rir!==null&&set.rir!==undefined&&set.rir!=='';
+              const rpe=hasRpe?Number(set.rpe):NaN,rir=hasRir?Number(set.rir):NaN;
               return (Number.isFinite(rpe)&&rpe>=9)||(Number.isFinite(rir)&&rir<=1);
             }))stat.highEffort=true;
           }
