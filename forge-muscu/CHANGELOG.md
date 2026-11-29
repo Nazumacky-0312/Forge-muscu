@@ -1,3 +1,11 @@
+## 29 novembre 2026 — Bilan personnalisé du Coach Forge
+
+- Ajout d'un panneau qui analyse les dernières expositions aux exercices réellement enregistrées.
+- Comparaison des performances sur le même exercice et recommandations prudentes selon les tendances et les champs RPE/RIR.
+- Estimation du 1RM clairement identifiée comme telle ; les échauffements sont exclus et aucune tendance n'est affichée sans données comparables.
+- Ajout du cache PWA v36.
+- Modifications en attente des contrôles CI mobile/desktop ; non publiées sur la production.
+
 # Changelog Forge Muscu
 
 ## 28 novembre 2026 — Bibliothèque d'exercices

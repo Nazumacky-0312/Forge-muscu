@@ -62,3 +62,14 @@ Parcours couverts :
 ## Limites
 
 Le poste distant était hors ligne et le navigateur cloud était indisponible faute de crédits. Les tests de navigateur sont automatisés par GitHub Actions ; aucun test manuel sur un appareil physique n'est revendiqué.
+
+
+## Coach Forge — bilan de progression
+
+- [ ] Vérifier le chargement du module d'analyse après le Coach.
+- [ ] Tester l'état vide sans historique.
+- [ ] Tester une seule exposition et deux expositions comparables.
+- [ ] Vérifier l'exclusion des échauffements et la prise en compte du RPE/RIR.
+- [ ] Vérifier l'agrégation des doublons d'exercice dans une même séance.
+- [ ] Vérifier l'affichage mobile et desktop ainsi que le cache hors ligne v36.
+- Statut : en attente d'une exécution CI sur la PR #10 ; aucun test n'est revendiqué comme réussi à ce stade.
