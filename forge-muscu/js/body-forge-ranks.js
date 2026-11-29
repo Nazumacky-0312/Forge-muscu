@@ -89,9 +89,7 @@
       const score=muscleEntries(ranked,m,'muscles').reduce((n,x)=>Math.max(n,x.score),0);
       rankByMuscle[m.id]=score?getRank(score).index:-1;
     });
-    rankByMuscle.forearms=Math.max(rankByMuscle.biceps??-1,rankByMuscle.triceps??-1);
     rankByMuscle.obliques=rankByMuscle.abs??-1;
-    rankByMuscle.traps=Math.max(rankByMuscle.shoulders??-1,rankByMuscle.back??-1);
     const initialSex=settings.sex==='f'?'f':'m';
     const color=id=>(rankByMuscle[id]??-1)>=0?AVATAR_ACCENT:AVATAR_BASE;
     const figure=(side,sex)=>{
