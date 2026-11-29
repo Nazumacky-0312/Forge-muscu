@@ -1,6 +1,6 @@
 /* Modules avancés Forge : régularité, défis, statistiques, cycle et export CSV. */
 (function(root){'use strict';const FM=root.FM,h=FM.h,carte=(...x)=>FM.carte(...x);
-const validees=s=>s.exercices.reduce((n,x)=>n+x.series.filter(y=>y.fait&&y.reps>0).length,0);
+const validees=s=>s.exercices.reduce((n,x)=>n+x.series.filter(y=>y.fait&&y.reps>0&&y.type!=='echauffement').length,0);
 const jours=e=>[...new Set(e.seances.map(s=>FM.cleJour(s.debut)))].sort();
 const debutJour=ts=>{const d=new Date(ts);d.setHours(0,0,0,0);return d.getTime();};
 const serie=e=>e.seances.reduce((n,s)=>n+validees(s),0);
