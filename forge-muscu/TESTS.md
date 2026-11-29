@@ -31,6 +31,10 @@ Parcours couverts :
 
 \`tests/recovery-metadata-smoke.cjs\` vérifie sur mobile et ordinateur que les séries sont attribuées aux muscles principaux et secondaires déclarés dans la bibliothèque, que les séries indirectes comptent pour 0,5, et que la page reste sans débordement horizontal.
 
+## Body Forge — attribution musculaire
+
+Le test `tests/body-forge-avatar-smoke.cjs` vérifie que le développé couché alimente le rang direct des pectoraux, mais reste une sollicitation indirecte des triceps, sans leur attribuer un rang direct.
+
 ## CI
 
 - Workflow : Deploy Forge Muscu to GitHub Pages
