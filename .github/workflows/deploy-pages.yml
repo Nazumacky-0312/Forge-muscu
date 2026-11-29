@@ -85,6 +85,9 @@ jobs:
       - name: Test Coach Forge weekly muscle volume on mobile and desktop
         run: FORGE_SITE=public node forge-muscu/tests/coach-weekly-load-smoke.cjs
 
+      - name: Test exercise progression statistics on mobile and desktop
+        run: FORGE_SITE=public node forge-muscu/tests/stats-exercise-trends-smoke.cjs
+
 
       - name: Save browser screenshots
         if: always()
