@@ -77,13 +77,23 @@ const port = 4174;
     if (!fallbackValid || (!fallbackVisible && !modelVisible)) {
       throw new Error('Body Forge doit afficher le modèle 3D chargé ou conserver un bodygraph de secours visible sur mobile : ' + JSON.stringify(mobile));
     }
-    const integration = await page.evaluate(() => ({
-      module: !!document.querySelector('script[type="module"][src^="js/body-forge-avatar-3d.js"]'),
-      attribution: !!document.querySelector('.forge-avatar-attribution')?.textContent.includes('BodyParts3D'),
-      details: !!document.querySelector('.forge-avatar-muscle-details')
-    }));
-    if (!integration.module || !integration.attribution || !integration.details) {
-      throw new Error('Le module 3D, le panneau musculaire et les crédits doivent être présents : ' + JSON.stringify(integration));
+    const integration = await page.evaluate(() => {
+      const stage=document.querySelector('.forge-avatar-3d-stage');
+      const style=stage&&getComputedStyle(stage);
+      return {
+        module: !!document.querySelector('script[type="module"][src^="js/body-forge-avatar-3d.js"]'),
+        attribution: !!document.querySelector('.forge-avatar-attribution')?.textContent.includes('BodyParts3D'),
+        details: !!document.querySelector('.forge-avatar-muscle-details'),
+        studioBackground: !!style&&style.backgroundImage.includes('radial-gradient'),
+        renderStyle: stage?.dataset.avatarRenderStyle||'',
+        skinMeshes: Number(stage?.dataset.skinMeshes||0)
+      };
+    });
+    if (!integration.module || !integration.attribution || !integration.details || !integration.studioBackground) {
+      throw new Error('Le module 3D, son décor studio, le panneau musculaire et les crédits doivent être présents : ' + JSON.stringify(integration));
+    }
+    if (mobile.stageLoaded && integration.renderStyle !== 'studio-v2') {
+      throw new Error('Le modèle 3D doit utiliser le nouveau rendu studio : ' + JSON.stringify(integration));
     }
     const expectedBenchName = await page.evaluate(() => Object.values(window.FM.EX).find(ex => /développé couché|bench press/i.test(ex.nom))?.nom || '');
     await page.evaluate(() => document.querySelector('.forge-avatar-3d-stage').dispatchEvent(new CustomEvent('forge-muscle-select', { detail: { muscle: 'chest' } })));
