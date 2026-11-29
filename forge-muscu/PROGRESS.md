@@ -180,3 +180,11 @@ Continuer depuis la branche `forge-avatar-3d-integration`. Ne pas fusionner les 
 - Cache PWA v37 : mise en cache à la demande des GLB déjà consultés et du moteur Three.js, sans télécharger les 100 modèles au premier lancement.
 - Les assets Kimorel sont des prévisualisations éducatives en attente de revue visuelle ; aucune validation clinique n'est revendiquée.
 - En attente : tests mobile/desktop et publication Pages.
+
+
+## Mise à jour du 29 novembre 2026 — ergonomie des vues 3D
+
+- Ajout du zoom multipoint sur écran tactile, en complément de la rotation.
+- Contrôles explicites de zoom et de recentrage sur les deux expériences 3D.
+- Navigation clavier et focus visible sur les canvas.
+- À valider : tests automatisés mobile/desktop et publication Pages.
