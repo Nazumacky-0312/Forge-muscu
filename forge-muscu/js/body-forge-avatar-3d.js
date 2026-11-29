@@ -113,9 +113,9 @@ function mount(container,initial){
   if(container.__forge3d?.dispose)container.__forge3d.dispose();
   const width=Math.max(220,container.clientWidth||300),height=Math.max(320,container.clientHeight||390);
   const scene=new THREE.Scene();
-  scene.background=new THREE.Color('#151d25');
+  scene.background=null;
   const camera=new THREE.PerspectiveCamera(31,width/height,.01,100);
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));
   renderer.setSize(width,height);
   renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -128,7 +128,9 @@ function mount(container,initial){
   const keyLight=new THREE.DirectionalLight('#fff2e4',2.65);
   keyLight.position.set(-2.8,4.5,3.8);keyLight.castShadow=true;
   keyLight.shadow.mapSize.set(1024,1024);
+  keyLight.shadow.camera.left=-2;keyLight.shadow.camera.right=2;keyLight.shadow.camera.top=2.2;keyLight.shadow.camera.bottom=-.2;
   keyLight.shadow.camera.near=.1;keyLight.shadow.camera.far=12;
+  keyLight.shadow.camera.updateProjectionMatrix();
   keyLight.shadow.bias=-.00018;keyLight.shadow.normalBias=.025;
   scene.add(keyLight);
   const fill=new THREE.DirectionalLight('#b7c9d8',.92);fill.position.set(3,2,-3);scene.add(fill);
