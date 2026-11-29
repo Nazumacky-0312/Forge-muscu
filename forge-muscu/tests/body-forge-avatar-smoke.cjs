@@ -85,6 +85,17 @@ const port = 4174;
     if (!integration.module || !integration.attribution || !integration.details) {
       throw new Error('Le module 3D, le panneau musculaire et les crédits doivent être présents : ' + JSON.stringify(integration));
     }
+    const expectedBenchName = await page.evaluate(() => Object.values(window.FM.EX).find(ex => /développé couché|bench press/i.test(ex.nom))?.nom || '');
+    await page.evaluate(() => document.querySelector('.forge-avatar-3d-stage').dispatchEvent(new CustomEvent('forge-muscle-select', { detail: { muscle: 'chest' } })));
+    const chestDetails = await page.locator('.forge-avatar-muscle-details').innerText();
+    if (!expectedBenchName || !chestDetails.includes(expectedBenchName) || !chestDetails.includes('performance directe')) {
+      throw new Error('Body Forge doit attribuer le développé couché aux pectoraux principaux : ' + chestDetails);
+    }
+    await page.evaluate(() => document.querySelector('.forge-avatar-3d-stage').dispatchEvent(new CustomEvent('forge-muscle-select', { detail: { muscle: 'triceps' } })));
+    const tricepsDetails = await page.locator('.forge-avatar-muscle-details').innerText();
+    if (!tricepsDetails.includes(expectedBenchName) || !tricepsDetails.includes('indirectement') || !tricepsDetails.includes('Non classé')) {
+      throw new Error('Body Forge doit afficher le développé couché comme sollicitation indirecte des triceps, sans lui attribuer leur rang : ' + tricepsDetails);
+    }
     const zoomControls = page.locator('.forge-avatar-3d-zoom');
     await zoomControls.waitFor({ state: 'attached' });
     if (await zoomControls.getByRole('button', { name: 'Rapprocher l’avatar' }).count() !== 1 || await zoomControls.getByRole('button', { name: 'Éloigner l’avatar' }).count() !== 1) throw new Error('Les commandes de zoom Body Forge sont absentes.');

@@ -65,24 +65,31 @@
   function card(...children){return FM.carte(...children);}
 
   const MUSCLES=[
-    {id:'chest',label:'Pectoraux',test:/développé couché|bench press|chest press|presse poitrine|écarté|crossover/i},
-    {id:'shoulders',label:'Épaules',test:/développé militaire|shoulder press|overhead press|développé épaules|élévation latérale|lateral raise/i},
-    {id:'biceps',label:'Biceps',test:/curl biceps|curl barre|curl haltères|biceps/i},
-    {id:'triceps',label:'Triceps',test:/extension triceps|push.?down|barre au front|triceps/i},
-    {id:'back',label:'Dos',test:/rowing|tirage horizontal|barbell row|seated row|tirage vertical|lat pulldown|traction|pull.?up|soulevé de terre|deadlift/i},
-    {id:'abs',label:'Abdominaux',test:/crunch|gainage|relevé de jambes|abdominaux/i},
-    {id:'quads',label:'Quadriceps',test:/squat|presse à cuisses|leg press|hack squat|extension jambes|leg extension|quadriceps/i},
-    {id:'hamstrings',label:'Ischio-jambiers',test:/leg curl|ischio|curl jambes|soulevé de terre/i},
-    {id:'glutes',label:'Fessiers',test:/squat|soulevé de terre|deadlift|hip thrust|fessier/i},
-    {id:'calves',label:'Mollets',test:/mollets|calf raise/i}
+    {id:'chest',label:'Pectoraux',key:'pectoraux'},
+    {id:'shoulders',label:'Épaules',key:'epaules'},
+    {id:'traps',label:'Trapèzes',key:'trapezes'},
+    {id:'forearms',label:'Avant-bras',key:'avantbras'},
+    {id:'abs',label:'Abdominaux',key:'abdos'},
+    {id:'back',label:'Dos',key:'dos'},
+    {id:'biceps',label:'Biceps',key:'biceps'},
+    {id:'triceps',label:'Triceps',key:'triceps'},
+    {id:'quads',label:'Quadriceps',key:'quadriceps'},
+    {id:'hamstrings',label:'Ischio-jambiers',key:'ischios'},
+    {id:'glutes',label:'Fessiers',key:'fessiers'},
+    {id:'calves',label:'Mollets',key:'mollets'}
   ];
+  const muscleEntries=(ranked,muscle,field)=>ranked.filter(entry=>{
+    const exercise=FM.EX&&FM.EX[entry.id];
+    return !!exercise&&Array.isArray(exercise[field])&&exercise[field].includes(muscle.key);
+  });
   const AVATAR_ACCENT='#c5f36b',AVATAR_BASE='#87939d';
   function avatar3D(ranked,settings){
     const rankByMuscle={};
-    MUSCLES.forEach(m=>{const score=ranked.filter(x=>m.test.test(x.name)).reduce((n,x)=>Math.max(n,x.score),0);rankByMuscle[m.id]=score?getRank(score).index:-1;});
-    rankByMuscle.forearms=Math.max(rankByMuscle.biceps??-1,rankByMuscle.triceps??-1);
+    MUSCLES.forEach(m=>{
+      const score=muscleEntries(ranked,m,'muscles').reduce((n,x)=>Math.max(n,x.score),0);
+      rankByMuscle[m.id]=score?getRank(score).index:-1;
+    });
     rankByMuscle.obliques=rankByMuscle.abs??-1;
-    rankByMuscle.traps=Math.max(rankByMuscle.shoulders??-1,rankByMuscle.back??-1);
     const initialSex=settings.sex==='f'?'f':'m';
     const color=id=>(rankByMuscle[id]??-1)>=0?AVATAR_ACCENT:AVATAR_BASE;
     const figure=(side,sex)=>{
@@ -172,14 +179,17 @@
       const group=event.detail?.muscle||'';
       const labels={chest:'Pectoraux',shoulders:'Épaules',biceps:'Biceps',triceps:'Triceps',back:'Dos',abs:'Abdominaux',quads:'Quadriceps',hamstrings:'Ischio-jambiers',glutes:'Fessiers',calves:'Mollets',forearms:'Avant-bras',traps:'Trapèzes',upperarms:'Bras'};
       const related=group==='upperarms'?MUSCLES.filter(m=>m.id==='biceps'||m.id==='triceps'):MUSCLES.filter(m=>m.id===group);
-      const entries=ranked.filter(x=>related.some(m=>m.test.test(x.name)));
+      const entries=ranked.filter(x=>related.some(m=>FM.EX&&FM.EX[x.id]&&FM.EX[x.id].muscles.includes(m.key)));
+      const indirect=ranked.filter(x=>related.some(m=>FM.EX&&FM.EX[x.id]&&FM.EX[x.id].secondaires.includes(m.key)));
       const best=entries[0],label=labels[group]||'Muscle sélectionné';
       muscleDetails.replaceChildren(
         h('div',{class:'forge-avatar-muscle-detail-head'},
           h('div',{},h('span',{class:'surtitre'},'GROUPE SÉLECTIONNÉ'),h('h3',{},label)),
           h('strong',{},best?best.rank.name:'Non classé')),
-        h('p',{class:'discret'},best?'Meilleure performance : '+best.name+' · 1RM estimé '+best.oneRm.toFixed(1)+' kg · '+best.score+'/1000 points.':'Aucune performance classée n’est encore enregistrée pour ce groupe. Continue à enregistrer tes séries de travail pour le suivre.'),
-        entries.length?h('ul',{class:'forge-avatar-muscle-exercises'},...entries.slice(0,3).map(x=>h('li',{},h('span',{},x.name),h('strong',{},x.rank.name+' · '+x.oneRm.toFixed(1)+' kg')))):h('p',{class:'discret'},'Les muscles sollicités indirectement ne sont pas assimilés à des performances directes.'));
+        h('p',{class:'discret'},best?'Meilleure performance directe : '+best.name+' · 1RM estimé '+best.oneRm.toFixed(1)+' kg · '+best.score+'/1000 points.':'Aucune performance directe classée pour ce groupe. Enregistre un exercice qui le cible principalement pour obtenir un rang fiable.'),
+        entries.length?h('ul',{class:'forge-avatar-muscle-exercises'},...entries.slice(0,3).map(x=>h('li',{},h('span',{},x.name),h('strong',{},x.rank.name+' · '+x.oneRm.toFixed(1)+' kg')))):null,
+        indirect.length?h('p',{class:'discret forge-avatar-indirect-note'},'Également sollicités indirectement : '+indirect.slice(0,3).map(x=>x.name).join(' · ')+'. Ces exercices ne déterminent pas le rang direct du muscle.'):null
+      );
     });
     const cleanupObserver=new MutationObserver(()=>{
       if(!section.isConnected){
