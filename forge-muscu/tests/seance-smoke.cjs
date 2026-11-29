@@ -43,7 +43,8 @@ const mime = {
         const failure = req.failure()?.errorText || 'unknown';
         const optionalAvatarAsset = /(?:cdn\.jsdelivr\.net\/npm\/three@0\.160\.0|esm\.sh\/three@0\.160\.0|open-anatomy-3d@0\.1\.0)/i.test(url);
         const expectedImageAbort = failure.includes('ERR_ABORTED') && /\/images\/exercises\//i.test(url);
-        if (!optionalAvatarAsset && !expectedImageAbort) failures.push(`${viewport.name} request failed: ${url} :: ${failure}`);
+        const optionalExercise3DAbort = failure.includes('ERR_ABORTED') && /cdn\.jsdelivr\.net\/gh\/alcazardaas\/kimorel@[^/]+\/assets\/exercises\/[^/]+\.glb/i.test(url);
+        if (!optionalAvatarAsset && !expectedImageAbort && !optionalExercise3DAbort) failures.push(`${viewport.name} request failed: ${url} :: ${failure}`);
       });
       try {
         await page.goto(`http://127.0.0.1:${port}/#/programme`, { waitUntil: 'domcontentloaded' });

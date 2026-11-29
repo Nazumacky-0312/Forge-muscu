@@ -27,6 +27,10 @@ Parcours couverts :
 - pause du minuteur, rechargement et reprise ;
 - ouverture du profil et présence du mode hors ligne malgré le module cloud facultatif.
 
+## Récupération musculaire
+
+\`tests/recovery-metadata-smoke.cjs\` vérifie sur mobile et ordinateur que les séries sont attribuées aux muscles principaux et secondaires déclarés dans la bibliothèque, que les séries indirectes comptent pour 0,5, et que la page reste sans débordement horizontal.
+
 ## CI
 
 - Workflow : Deploy Forge Muscu to GitHub Pages

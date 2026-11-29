@@ -59,10 +59,12 @@ const image = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="32" he
       const recovery = await page.locator('.forge-recovery-muscle').evaluateAll(cards => cards.map(card => card.textContent));
       const recoveryNote = await page.locator('.forge-recovery-note').textContent();
       const neglected = await page.locator('.forge-recovery-neglected').textContent();
-      if (!recovery.some(text => text.includes('Pectoraux') && text.includes('Récupération récente')) ||
+      const expectedMuscles = await page.evaluate(() => Object.keys(window.FM.MUSCLES).length);
+      if (recovery.length !== expectedMuscles ||
+          !recovery.some(text => text.includes('Pectoraux') && text.includes('Séance récente')) ||
           !recovery.some(text => text.includes('Quadriceps')) ||
-          !neglected.includes('Groupes peu sollicités') ||
-          !recoveryNote.includes('pas une mesure physiologique')) {
+          !neglected.includes('Groupes non sollicités') ||
+          !recoveryNote.includes('pas une mesure scientifique')) {
         throw new Error('Estimation de récupération incomplète sur ' + viewport.name + ' : ' + JSON.stringify(recovery));
       }
       await page.goto('http://127.0.0.1:' + port + '/#/suivi/progres', { waitUntil: 'domcontentloaded' });
