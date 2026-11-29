@@ -193,6 +193,6 @@ Continuer depuis la branche `forge-avatar-3d-integration`. Ne pas fusionner les 
 ## 29 novembre 2026 — Extension de la bibliothèque d’exercices 3D
 
 - Le mapping est maintenant fondé aussi sur les identifiants stables de la bibliothèque (et non seulement sur le nom affiché).
-- 50 exercices sur 72 doivent être associés à un modèle animé ; les 18 correspondances où le matériel ou la variante diffère sont signalées clairement.
+- 60 exercices sur 72 doivent être associés à un modèle animé ; les 28 correspondances où le matériel ou la variante diffère sont signalées clairement.
 - Les exercices sans mouvement équivalent dans le catalogue restent sans lecteur 3D plutôt que d’utiliser une animation incorrecte.
 - Contrôle automatisé de la couverture ajouté au test Playwright mobile/desktop. Publication en attente de CI.
