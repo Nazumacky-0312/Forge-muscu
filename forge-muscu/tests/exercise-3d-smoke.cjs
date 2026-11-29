@@ -62,7 +62,7 @@ const port = 4191;
       const stage3d = viewer.locator('.forge-exercise-3d-stage');
       const beforeZoom = await stage3d.getAttribute('data-zoom');
       await viewer.getByRole('button', { name: 'Rapprocher le modèle' }).click();
-      await page.waitForFunction(() => Number(document.querySelector('#forge-3d-smoke-viewer .forge-exercise-3d-stage')?.dataset.zoom) < Number(document.querySelector('#forge-3d-smoke-viewer .forge-exercise-3d-stage')?.dataset.initialZoom || 999));
+      await page.waitForFunction(initial => Number(document.querySelector('#forge-3d-smoke-viewer .forge-exercise-3d-stage')?.dataset.zoom) < Number(initial), beforeZoom);
       const zoomed = await stage3d.getAttribute('data-zoom');
       if (!beforeZoom || !zoomed || Number(zoomed) >= Number(beforeZoom)) throw new Error('Le zoom avant ne fonctionne pas sur ' + viewport.name);
       await viewer.getByRole('button', { name: 'Éloigner le modèle' }).click();
