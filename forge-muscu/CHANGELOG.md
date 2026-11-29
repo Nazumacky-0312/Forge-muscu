@@ -1,3 +1,10 @@
+## 29 novembre 2026 — Récupération musculaire plus précise
+
+- Remplacement de la détection par mots-clés par les groupes musculaires principaux et secondaires déjà définis pour chaque exercice.
+- Comptabilisation transparente du volume : 1 série pour un muscle principal, 0,5 pour un muscle secondaire, avec détail des deux contributions.
+- Les séries d'échauffement restent exclues ; l'estimation de récupération reste explicitement indicative.
+- Cache PWA incrémenté à v40 et test dédié sur mobile et ordinateur.
+
 
 ## 29 novembre 2026 — Couverture 3D étendue
 
