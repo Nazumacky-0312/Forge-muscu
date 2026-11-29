@@ -1,3 +1,10 @@
+## 29 novembre 2026 — Attribution musculaire du Body Forge
+
+- Les rangs de l'avatar utilisent maintenant les muscles principaux déclarés pour chaque exercice, plutôt que des mots-clés dans le nom.
+- Les exercices qui sollicitent un muscle secondaire sont affichés séparément et ne faussent plus son rang direct.
+- Les avant-bras et trapèzes ne récupèrent plus artificiellement le rang d'autres groupes musculaires.
+- Ajout de vérifications mobiles et ordinateur sur les attributions pectoraux/triceps ; cache PWA v41.
+
 ## 29 novembre 2026 — Récupération musculaire plus précise
 
 - Remplacement de la détection par mots-clés par les groupes musculaires principaux et secondaires déjà définis pour chaque exercice.
