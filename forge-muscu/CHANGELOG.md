@@ -108,3 +108,12 @@ La branche reste en brouillon. La connexion e-mail réelle, la synchronisation m
 - Commandes clavier accessibles (flèches, + et −), canvas focalisable et libellés accessibles.
 - Gestes multipoints séparés de la sélection musculaire pour éviter les sélections involontaires pendant le zoom.
 - Cache PWA incrémenté à v38.
+
+
+## 29 novembre 2026 — Volume musculaire hebdomadaire dans Coach Forge
+
+- Ajout d'une vue de répartition des séries validées par groupe musculaire sur les 7 derniers jours.
+- Comparaison avec les 7 jours précédents, avec distinction des sollicitations directes et indirectes.
+- Les échauffements sont exclus ; les muscles secondaires comptent 0,5 série équivalente.
+- L'indicateur est présenté comme un repère de répartition, sans prétendre mesurer l'hypertrophie ou la récupération.
+- Cache PWA incrémenté à v42 et test mobile/ordinateur ajouté.

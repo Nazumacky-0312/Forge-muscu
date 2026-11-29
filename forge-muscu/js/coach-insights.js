@@ -79,12 +79,83 @@
     return 'Performance globalement stable. Essaie de gagner 1 répétition propre avant d’augmenter la charge.';
   }
 
+
+  function collectWeeklyMuscleLoad(state){
+    const now=Date.now(),week=7*86400000;
+    const groups=new Map(Object.entries(FM.MUSCLES||{}).map(([id,label])=>[id,{id,label,current:0,currentDirect:0,currentIndirect:0,previous:0,previousDirect:0,previousIndirect:0}]));
+    const exercises=FM.EX||Object.fromEntries((FM.EXERCICES||[]).map(ex=>[ex.id,ex]));
+    (Array.isArray(state&&state.seances)?state.seances:[]).forEach(session=>{
+      const raw=session&&(session.debut||session.date||session.fin||session.createdAt);
+      if(raw===null||raw===undefined||raw==='')return;
+      let time=Number(raw);
+      if(!Number.isFinite(time)||time<=0)time=Date.parse(raw);
+      if(!Number.isFinite(time)||time<=0)return;
+      if(time<1e12)time*=1000;
+      if(time>now+300000||time<now-2*week)return;
+      const age=now-time,period=age<week?'current':'previous';
+      (Array.isArray(session.exercices)?session.exercices:[]).forEach(item=>{
+        const exercise=exercises[item.exId];
+        if(!exercise)return;
+        const sets=(Array.isArray(item.series)?item.series:[]).filter(set=>set&&set.fait&&set.type!=='echauffement');
+        if(!sets.length)return;
+        const primary=new Set(Array.isArray(exercise.muscles)?exercise.muscles:[]);
+        const secondary=new Set(Array.isArray(exercise.secondaires)?exercise.secondaires:[]);
+        secondary.forEach(id=>{if(primary.has(id))secondary.delete(id);});
+        primary.forEach(id=>{
+          const stat=groups.get(id);if(!stat)return;
+          stat[period]+=sets.length;stat[period+'Direct']+=sets.length;
+        });
+        secondary.forEach(id=>{
+          const stat=groups.get(id);if(!stat)return;
+          stat[period]+=sets.length*.5;stat[period+'Indirect']+=sets.length;
+        });
+      });
+    });
+    return [...groups.values()].filter(x=>x.current||x.previous)
+      .sort((a,b)=>b.current-a.current||b.previous-a.previous);
+  }
+  function appendWeeklyMuscleLoad(panel,app){
+    const section=el('section','forge-coach-weekly-load');
+    section.setAttribute('aria-labelledby','forge-coach-weekly-load-title');
+    const head=el('div','forge-coach-weekly-head');
+    head.append(el('div','forge-coach-insights-kicker','RÉPARTITION DE L’ENTRAÎNEMENT'));
+    const title=el('h3','','Volume musculaire sur 7 jours');
+    title.id='forge-coach-weekly-load-title';
+    head.append(title);
+    section.append(head);
+    section.append(el('p','forge-coach-weekly-intro','Compare tes séries validées cette semaine aux 7 jours précédents. Une série principale compte 1 ; une sollicitation secondaire compte 0,5.'));
+    const rows=collectWeeklyMuscleLoad(app&&app.etat);
+    if(!rows.length){
+      section.append(el('p','forge-coach-weekly-empty','Aucune série de travail enregistrée sur les 14 derniers jours. Les échauffements ne sont pas comptés.'));
+      panel.append(section);return;
+    }
+    const shown=rows.slice(0,6),max=Math.max(1,...shown.map(row=>row.current));
+    const list=el('div','forge-coach-weekly-list');
+    shown.forEach(row=>{
+      const item=el('article','forge-coach-weekly-row');
+      const top=el('div','forge-coach-weekly-row-head');
+      top.append(el('strong','',row.label),el('b','',row.current.toLocaleString('fr-FR',{maximumFractionDigits:1})+' série(s) eq.'));
+      const track=el('div','forge-coach-weekly-track');
+      const fill=el('i','');fill.style.width=(row.current/max*100)+'%';track.append(fill);
+      const change=row.previous>0
+        ? (row.current-row.previous>0?'+':'')+((row.current-row.previous)/row.previous*100).toLocaleString('fr-FR',{maximumFractionDigits:0})+' % vs période précédente'
+        : row.current>0?'Nouvelle sollicitation cette semaine':'Aucune sollicitation cette semaine';
+      const detail=el('small','forge-coach-weekly-detail',
+        row.currentDirect+' directe(s) · '+row.currentIndirect+' indirecte(s) · '+change);
+      item.append(top,track,detail);list.append(item);
+    });
+    section.append(list);
+    section.append(el('p','forge-coach-weekly-note','Le volume équivalent est un indicateur de répartition, pas une mesure directe de croissance musculaire ni de récupération. Les séries indirectes sont pondérées à 0,5 pour faciliter le suivi.'));
+    panel.append(section);
+  }
+
   function makePanel(app){
     const panel=el('section','forge-coach-insights');
     panel.setAttribute('aria-labelledby','forge-coach-insights-title');
     const heading=el('div','forge-coach-insights-heading');
     heading.append(el('div','forge-coach-insights-kicker','BILAN PERSONNALISÉ'),el('h2','', 'Tes dernières performances'));
     panel.append(heading);
+    appendWeeklyMuscleLoad(panel,app);
     const sessions=collect(app&&app.etat);
     const count=(app&&app.etat&&Array.isArray(app.etat.seances)?app.etat.seances:[]).length;
     if(!sessions.length){

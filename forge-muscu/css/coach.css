@@ -102,3 +102,18 @@
 .forge-coach-insights-note{margin:12px 0 0;color:var(--doux);font-size:.65rem;line-height:1.45}
 @media(max-width:620px){.forge-coach-insights{padding:14px}.forge-coach-insights-list{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.forge-coach-insights *{scroll-behavior:auto!important}}
+
+/* Coach Forge — répartition du volume musculaire réel sur deux périodes. */
+.forge-coach-weekly-load{margin:0 0 16px;padding:14px;border:1px solid var(--bord);border-radius:15px;background:#0d141b}
+.forge-coach-weekly-head h3{margin:5px 0 0;font-size:.94rem;letter-spacing:-.02em}
+.forge-coach-weekly-intro,.forge-coach-weekly-empty{margin:8px 0 12px;color:var(--doux);font-size:.72rem;line-height:1.5}
+.forge-coach-weekly-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.forge-coach-weekly-row{min-width:0;padding:10px;border:1px solid var(--bord);border-radius:11px;background:#151e27}
+.forge-coach-weekly-row-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.forge-coach-weekly-row-head strong{font-size:.77rem}
+.forge-coach-weekly-row-head b{flex:0 0 auto;color:var(--accent,#c5f36b);font-size:.7rem;font-variant-numeric:tabular-nums}
+.forge-coach-weekly-track{height:6px;margin:8px 0 6px;overflow:hidden;border-radius:99px;background:#ffffff12}
+.forge-coach-weekly-track i{display:block;height:100%;border-radius:inherit;background:var(--accent,#c5f36b)}
+.forge-coach-weekly-detail{display:block;color:var(--doux);font-size:.63rem;line-height:1.4}
+.forge-coach-weekly-note{margin:10px 0 0;color:var(--doux);font-size:.63rem;line-height:1.45}
+@media(max-width:480px){.forge-coach-weekly-list{grid-template-columns:1fr}}

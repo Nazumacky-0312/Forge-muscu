@@ -196,3 +196,11 @@ Continuer depuis la branche `forge-avatar-3d-integration`. Ne pas fusionner les 
 - 60 exercices sur 72 doivent être associés à un modèle animé ; les 28 correspondances où le matériel ou la variante diffère sont signalées clairement.
 - Les exercices sans mouvement équivalent dans le catalogue restent sans lecteur 3D plutôt que d’utiliser une animation incorrecte.
 - Contrôle automatisé de la couverture ajouté au test Playwright mobile/desktop. Publication en attente de CI.
+
+
+## 29 novembre 2026 — Bilan hebdomadaire du Coach Forge
+
+- Ajout d'une répartition du volume musculaire calculée à partir des séances réellement enregistrées.
+- Comparaison des 7 derniers jours aux 7 jours précédents, séries directes et indirectes distinguées.
+- Pondération secondaire transparente (0,5), échauffements exclus, état vide prévu.
+- Test Playwright mobile/desktop ajouté au workflow. En attente de CI et de publication.

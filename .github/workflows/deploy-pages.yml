@@ -82,6 +82,9 @@ jobs:
       - name: Test muscle recovery metadata on mobile and desktop
         run: FORGE_SITE=public node forge-muscu/tests/recovery-metadata-smoke.cjs
 
+      - name: Test Coach Forge weekly muscle volume on mobile and desktop
+        run: FORGE_SITE=public node forge-muscu/tests/coach-weekly-load-smoke.cjs
+
 
       - name: Save browser screenshots
         if: always()
