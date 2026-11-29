@@ -60,6 +60,7 @@ const port = 4191;
       const canvas = viewer.locator('canvas');
       if (await canvas.getAttribute('tabindex') !== '0') throw new Error('Le canvas 3D n’est pas accessible au clavier sur ' + viewport.name);
       const stage3d = viewer.locator('.forge-exercise-3d-stage');
+      await page.waitForFunction(() => !!document.querySelector('#forge-3d-smoke-viewer .forge-exercise-3d-stage')?.dataset.zoom);
       const beforeZoom = await stage3d.getAttribute('data-zoom');
       await viewer.getByRole('button', { name: 'Rapprocher le modèle' }).click();
       await page.waitForFunction(initial => Number(document.querySelector('#forge-3d-smoke-viewer .forge-exercise-3d-stage')?.dataset.zoom) < Number(initial), beforeZoom);
