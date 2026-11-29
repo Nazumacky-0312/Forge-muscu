@@ -82,6 +82,16 @@
   // Pour ces cas, l'animation montre le geste proche mais pas exactement
   // le matériel ou la variante enregistrée. L'interface le signale explicitement.
   const ID_VARIANTS = {
+    dc_halteres: { slug: 'dumbbell-floor-press', note: 'Poussée avec haltères illustrée au sol ; le banc et l’amplitude complète ne sont pas reproduits.' },
+    di_halteres: { slug: 'dumbbell-floor-press', note: 'Poussée avec haltères illustrée à plat au sol ; l’inclinaison du banc n’est pas reproduite.' },
+    di_barre: { slug: 'barbell-bench-press', note: 'Poussée à la barre illustrée à plat ; l’inclinaison du banc n’est pas reproduite.' },
+    curl_marteau: { slug: 'dumbbell-biceps-curl', note: 'Flexion du coude illustrée ; la prise marteau neutre n’est pas reproduite.' },
+    marteau_poulie: { slug: 'dumbbell-biceps-curl', note: 'Flexion du coude illustrée avec haltère ; la corde et la prise marteau ne sont pas reproduites.' },
+    marteau_elastique: { slug: 'dumbbell-biceps-curl', note: 'Flexion du coude illustrée avec haltère ; la résistance élastique et la prise marteau ne sont pas reproduites.' },
+    curl_inverse: { slug: 'dumbbell-biceps-curl', note: 'Flexion du coude illustrée ; la prise pronation du curl inversé n’est pas reproduite.' },
+    crunch: { slug: 'curl-up', note: 'Flexion du tronc illustrée par un curl-up ; l’amplitude du crunch n’est pas exactement reproduite.' },
+    crunch_poulie: { slug: 'curl-up', note: 'Flexion du tronc illustrée sans poulie ni charge externe.' },
+    woodchop: { slug: 'seated-trunk-rotation', note: 'Rotation du tronc illustrée assis ; la position debout et la trajectoire diagonale à la poulie ne sont pas reproduites.' },
     presse_pecs: { slug: 'barbell-bench-press', note: 'Geste de poussée horizontale illustré à la barre ; la fiche reste une presse machine.' },
     pompes_inclinees: { slug: 'push-up', note: 'Animation de pompe classique ; l’inclinaison des mains n’est pas reproduite.' },
     pompes_declinees: { slug: 'push-up', note: 'Animation de pompe classique ; l’élévation des pieds n’est pas reproduite.' },
