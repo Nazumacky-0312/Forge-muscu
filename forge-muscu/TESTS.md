@@ -89,3 +89,8 @@ Le poste distant était hors ligne et le navigateur cloud était indisponible fa
 - [ ] Lecteur d'exercice : canvas focalisable, commandes clavier et zoom tactile multipoint.
 - [ ] Body Forge : boutons de zoom/recentrage, rotation tactile et zoom multipoint sans sélection musculaire parasite.
 - [ ] Contrôle des deux expériences sur mobile 390×844 et desktop 1365×900.
+
+
+## Coach Forge — volume musculaire hebdomadaire
+
+`tests/coach-weekly-load-smoke.cjs` vérifie sur mobile et ordinateur le calcul du volume sur 7 jours, la comparaison avec les 7 jours précédents, la pondération des muscles secondaires à 0,5, l'exclusion des échauffements et l'état vide sans historique récent.
