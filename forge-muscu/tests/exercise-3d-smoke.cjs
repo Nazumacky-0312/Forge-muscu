@@ -35,8 +35,8 @@ const port = 4191;
         const mapped = exercises.filter(item => window.FM.exercice3D.has(item));
         return { total: exercises.length, mapped: mapped.length, variants: mapped.filter(item => window.FM.exercice3D.isVariant(item)).length };
       });
-      if (coverage.mapped < 50) throw new Error('Couverture 3D insuffisante : ' + coverage.mapped + '/' + coverage.total + ' exercices associés.');
-      if (coverage.variants < 18) throw new Error('Les variantes 3D ne sont pas toutes signalées : ' + coverage.variants);
+      if (coverage.mapped < 60) throw new Error('Couverture 3D insuffisante : ' + coverage.mapped + '/' + coverage.total + ' exercices associés (objectif : 60).');
+      if (coverage.variants < 28) throw new Error('Les variantes 3D ne sont pas toutes signalées : ' + coverage.variants);
       const info = await page.evaluate(() => {
         const ex = window.FM.EXERCICES.find(item => window.FM.exercice3D.has(item));
         if (!ex) return null;
