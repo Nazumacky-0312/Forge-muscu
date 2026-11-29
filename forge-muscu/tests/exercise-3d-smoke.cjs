@@ -50,7 +50,7 @@ const port = 4191;
       await page.waitForFunction(() => {
         const root = document.querySelector('#forge-3d-smoke-viewer');
         return !!root?.querySelector('canvas') || !!root?.querySelector('.forge-exercise-3d-unavailable');
-      }, { timeout: 45000 });
+      }, undefined, { timeout: 45000 });
       const loaded = await viewer.locator('canvas').count();
       if (!loaded) throw new Error('Le modèle 3D ne s’est pas rendu pour ' + info.name + ' sur ' + viewport.name);
       await viewer.getByRole('button', { name: 'Pause' }).click();
