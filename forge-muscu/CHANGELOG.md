@@ -117,3 +117,11 @@ La branche reste en brouillon. La connexion e-mail réelle, la synchronisation m
 - Les échauffements sont exclus ; les muscles secondaires comptent 0,5 série équivalente.
 - L'indicateur est présenté comme un repère de répartition, sans prétendre mesurer l'hypertrophie ou la récupération.
 - Cache PWA incrémenté à v42 et test mobile/ordinateur ajouté.
+
+
+## 29 novembre 2026 — Tendances de progression dans les statistiques
+
+- Ajout d'une comparaison des meilleures performances estimées par exercice sur les six dernières expositions.
+- Les séries d'échauffement sont exclues des volumes statistiques et des défis.
+- Les tendances utilisent uniquement les séries de travail chargées (1 à 12 répétitions) et signalent clairement que le 1RM est estimé.
+- Cache PWA incrémenté à v43 ; test Playwright mobile/desktop ajouté.

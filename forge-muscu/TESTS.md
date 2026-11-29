@@ -94,3 +94,8 @@ Le poste distant était hors ligne et le navigateur cloud était indisponible fa
 ## Coach Forge — volume musculaire hebdomadaire
 
 `tests/coach-weekly-load-smoke.cjs` vérifie sur mobile et ordinateur le calcul du volume sur 7 jours, la comparaison avec les 7 jours précédents, la pondération des muscles secondaires à 0,5, l'exclusion des échauffements et l'état vide sans historique récent.
+
+
+## Statistiques — progression par exercice
+
+`tests/stats-exercise-trends-smoke.cjs` vérifie l'état vide, le calcul du 1RM estimé sur deux expositions, l'exclusion des échauffements, l'affichage du graphique et l'absence de débordement sur mobile et desktop.

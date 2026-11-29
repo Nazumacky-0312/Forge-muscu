@@ -204,3 +204,11 @@ Continuer depuis la branche `forge-avatar-3d-integration`. Ne pas fusionner les 
 - Comparaison des 7 derniers jours aux 7 jours précédents, séries directes et indirectes distinguées.
 - Pondération secondaire transparente (0,5), échauffements exclus, état vide prévu.
 - Test Playwright mobile/desktop ajouté au workflow. En attente de CI et de publication.
+
+
+## Mise à jour du 29 novembre 2026 — Statistiques de progression
+
+- Ajout d'une vue de tendance par exercice, calculée depuis les séances sauvegardées.
+- Comparaison des six dernières expositions avec affichage du meilleur 1RM estimé par séance.
+- Exclusion des échauffements dans les volumes de statistiques et les défis.
+- Contrôle automatisé mobile/desktop ajouté ; publication en attente de CI.
