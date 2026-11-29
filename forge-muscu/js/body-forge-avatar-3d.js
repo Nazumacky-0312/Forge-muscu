@@ -236,7 +236,7 @@ function mount(container,initial){
   const api={
     setSex(value){const next=value==='f'?'f':'m';if(next!==sex)changeModel(next);},
     setView(value){targetRotation=value==='back'?Math.PI:0;},
-    reset(){targetRotation=0;},
+    reset(){targetRotation=0;const h=avatar?.userData.bodyHeight||1.7;targetDistance=h*1.95;},
     zoom(direction){const h=avatar?.userData.bodyHeight||1.7;targetDistance=THREE.MathUtils.clamp(targetDistance+(direction>0?-h*.18:h*.18),h*1.25,h*3.5);},
     dispose(){
       if(disposed)return;disposed=true;loadingToken++;cancelAnimationFrame(raf);resize.disconnect();
