@@ -5,7 +5,7 @@ const FICHIERS = [
   "js/data.js","js/program.js","js/progression.js","js/store.js","js/timer.js","js/ui.js","js/charts.js",
   "js/view-home.js","js/view-program.js","js/view-exercises.js","js/view-session.js","js/view-track.js",
   "js/view-cardio.js","js/view-profile.js","js/view-forge.js","js/view-liftoff.js","js/view-advanced.js",
-  "js/view-pro.js","js/coach.js","js/coach-insights.js","js/exercise-library.js","js/view-seance.js","js/body-forge-ranks.js","js/body-forge-avatar-3d.js","js/progress-photos.js","js/progression-hub.js","js/recovery.js","js/bar-calculator.js","js/nutrition-favorites.js","js/session-enhancements.js","js/workout-structures.js","js/cloud-sync.js","js/coach-3d.js","js/app.js","js/exercise-3d.js",
+  "js/view-pro.js","js/stats-insights.js","js/coach.js","js/coach-insights.js","js/exercise-library.js","js/view-seance.js","js/body-forge-ranks.js","js/body-forge-avatar-3d.js","js/progress-photos.js","js/progression-hub.js","js/recovery.js","js/bar-calculator.js","js/nutrition-favorites.js","js/session-enhancements.js","js/workout-structures.js","js/cloud-sync.js","js/coach-3d.js","js/app.js","js/exercise-3d.js",
   "images/exercises/bench-press/start.webp","images/exercises/bench-press/end.webp",
   "images/exercises/incline-bench-press/start.webp","images/exercises/incline-bench-press/end.webp",
   "images/exercises/squat/start.webp","images/exercises/squat/end.webp",
