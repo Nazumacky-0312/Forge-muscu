@@ -309,6 +309,7 @@
           stage.replaceChildren(node('div','forge-exercise-3d-error','La démonstration 3D n’a pas pu être chargée. La fiche classique reste disponible.'));
           shell.classList.add('forge-exercise-3d-unavailable');
           toolbar.hidden = true;
+          if (variantNote) variantNote.hidden = true;
           fallback.hidden = false;
         }
       }
