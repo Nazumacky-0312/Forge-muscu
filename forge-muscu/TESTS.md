@@ -99,3 +99,8 @@ Le poste distant était hors ligne et le navigateur cloud était indisponible fa
 ## Statistiques — progression par exercice
 
 `tests/stats-exercise-trends-smoke.cjs` vérifie l'état vide, le calcul du 1RM estimé sur deux expositions, l'exclusion des échauffements, l'affichage du graphique et l'absence de débordement sur mobile et desktop.
+
+
+## Body Forge — rendu studio 3D
+
+Le test `tests/body-forge-avatar-smoke.cjs` vérifie également la présence du fond studio et, lorsque le modèle GLB est chargé, l'activation du rendu `studio-v2`. Les contrôles existants couvrent le fallback, les deux morphologies, les vues, le zoom, les détails musculaires et le responsive.
