@@ -85,6 +85,18 @@ const port = 4174;
     if (!integration.module || !integration.attribution || !integration.details) {
       throw new Error('Le module 3D, le panneau musculaire et les crédits doivent être présents : ' + JSON.stringify(integration));
     }
+    const zoomControls = page.locator('.forge-avatar-3d-zoom');
+    await zoomControls.waitFor({ state: 'attached' });
+    if (await zoomControls.getByRole('button', { name: 'Rapprocher l’avatar' }).count() !== 1 || await zoomControls.getByRole('button', { name: 'Éloigner l’avatar' }).count() !== 1) throw new Error('Les commandes de zoom Body Forge sont absentes.');
+    if (mobile.stageLoaded) {
+      await page.waitForFunction(() => !!document.querySelector('.forge-avatar-3d-stage')?.dataset.avatarZoom);
+      const before = Number(await page.locator('.forge-avatar-3d-stage').getAttribute('data-avatar-zoom'));
+      await zoomControls.getByRole('button', { name: 'Rapprocher l’avatar' }).click();
+      await page.waitForFunction(initial => Number(document.querySelector('.forge-avatar-3d-stage')?.dataset.avatarZoom) < initial, before);
+      await zoomControls.getByRole('button', { name: 'Vue initiale' }).click();
+      const canvas = page.locator('.forge-avatar-3d-stage canvas');
+      if (await canvas.getAttribute('tabindex') !== '0') throw new Error('Le modèle anatomique n’est pas focalisable au clavier.');
+    }
     await page.getByRole('button', { name: 'Femme' }).evaluate(el => el.click());
     await page.waitForFunction(() => {
       const stage = document.querySelector('.forge-avatar-3d-stage');

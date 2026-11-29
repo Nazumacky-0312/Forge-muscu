@@ -73,3 +73,11 @@ Le poste distant était hors ligne et le navigateur cloud était indisponible fa
 - [ ] Vérifier l'agrégation des doublons d'exercice dans une même séance.
 - [ ] Vérifier l'affichage mobile et desktop ainsi que le cache hors ligne v36.
 - Statut : en attente d'une exécution CI sur la PR #10 ; aucun test n'est revendiqué comme réussi à ce stade.
+
+
+## Interactions 3D — amélioration du 29 novembre 2026
+
+- [ ] Lecteur d'exercice : commandes de zoom rapprocher/éloigner et retour à la vue initiale.
+- [ ] Lecteur d'exercice : canvas focalisable, commandes clavier et zoom tactile multipoint.
+- [ ] Body Forge : boutons de zoom/recentrage, rotation tactile et zoom multipoint sans sélection musculaire parasite.
+- [ ] Contrôle des deux expériences sur mobile 390×844 et desktop 1365×900.

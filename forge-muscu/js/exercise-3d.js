@@ -124,12 +124,16 @@
     const speed = node('select', 'forge-exercise-3d-speed');
     speed.setAttribute('aria-label', 'Vitesse de l’animation');
     [['0.5','0,5×'],['0.75','0,75×'],['1','1×'],['1.25','1,25×'],['1.5','1,5×']].forEach(([v,t]) => { const o=node('option','',t);o.value=v;if(v==='1')o.selected=true;speed.append(o); });
-    const hint = node('span', 'forge-exercise-3d-hint', 'Fais glisser pour tourner · Pince pour zoomer');
-    toolbar.append(play, restart, speed, hint);
+    const zoomOut = node('button', 'btn petit forge-exercise-3d-icon', '−'); zoomOut.type = 'button'; zoomOut.setAttribute('aria-label', 'Éloigner le modèle'); zoomOut.disabled = true;
+    const zoomIn = node('button', 'btn petit forge-exercise-3d-icon', '+'); zoomIn.type = 'button'; zoomIn.setAttribute('aria-label', 'Rapprocher le modèle'); zoomIn.disabled = true;
+    const resetView = node('button', 'btn petit', 'Vue initiale'); resetView.type = 'button'; resetView.disabled = true;
+    const hint = node('span', 'forge-exercise-3d-hint', 'Glisse pour tourner · Pince ou utilise − / + pour zoomer');
+    toolbar.append(play, restart, speed, zoomOut, zoomIn, resetView, hint);
     shell.append(stage, toolbar, fallback);
     let disposed = false, raf = 0, renderer, observer, resize, mixer, action, camera, scene, model, THREE;
     let playing = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let rotation = 0, targetRotation = 0, distance = 3.6, dragging = false, lastX = 0;
+    const pointers = new Map(); let pinchStart = 0, pinchDistance = distance;
     function cleanup() {
       if (disposed) return;
       disposed = true;
@@ -198,18 +202,39 @@
         };
         resize = new ResizeObserver(fit); resize.observe(stage); fit();
         status.remove();
-        play.disabled = false; restart.disabled = false;
+        play.disabled = false; restart.disabled = false; zoomOut.disabled = false; zoomIn.disabled = false; resetView.disabled = false;
         play.textContent = playing ? 'Pause' : 'Lire';
-        renderer.domElement.addEventListener('pointerdown', e => { dragging=true;lastX=e.clientX;renderer.domElement.setPointerCapture?.(e.pointerId); });
-        renderer.domElement.addEventListener('pointermove', e => { if(!dragging)return;targetRotation+=(e.clientX-lastX)*.009;lastX=e.clientX; });
-        renderer.domElement.addEventListener('pointerup', () => { dragging=false; });
-        renderer.domElement.addEventListener('pointercancel', () => { dragging=false; });
+        const canvas = renderer.domElement;
+        canvas.tabIndex = 0; canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', 'Modèle 3D animé de ' + (ex.nom || ex.name || 'cet exercice') + '. Flèches pour tourner, plus et moins pour zoomer.');
+        canvas.style.touchAction = 'none';
+        canvas.addEventListener('pointerdown', e => {
+          pointers.set(e.pointerId, {x:e.clientX,y:e.clientY}); canvas.setPointerCapture?.(e.pointerId);
+          if (pointers.size === 1) { dragging=true; lastX=e.clientX; }
+          else if (pointers.size === 2) { const p=[...pointers.values()]; pinchStart=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y); pinchDistance=distance; dragging=false; }
+        });
+        canvas.addEventListener('pointermove', e => {
+          if (!pointers.has(e.pointerId)) return;
+          pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+          if (pointers.size >= 2) { const p=[...pointers.values()]; const span=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y); if(pinchStart>0) distance=THREE.MathUtils.clamp(pinchDistance*(pinchStart/Math.max(1,span)),2.1,5.6); }
+          else if (dragging) { targetRotation+=(e.clientX-lastX)*.009; lastX=e.clientX; }
+        });
+        const endPointer = e => { pointers.delete(e.pointerId); dragging=pointers.size===1; if(dragging)lastX=[...pointers.values()][0].x; if(!pointers.size)pinchStart=0; };
+        canvas.addEventListener('pointerup', endPointer); canvas.addEventListener('pointercancel', endPointer);
+        canvas.addEventListener('keydown', e => {
+          if(e.key==='ArrowLeft'){targetRotation-=.16;e.preventDefault();}
+          else if(e.key==='ArrowRight'){targetRotation+=.16;e.preventDefault();}
+          else if(e.key==='+'||e.key==='='){distance=THREE.MathUtils.clamp(distance-.18,2.1,5.6);e.preventDefault();}
+          else if(e.key==='-'||e.key==='_'){distance=THREE.MathUtils.clamp(distance+.18,2.1,5.6);e.preventDefault();}
+          else if(e.key===' '){playing=!playing;action.paused=!playing;play.textContent=playing?'Pause':'Lire';e.preventDefault();}
+        });
         renderer.domElement.addEventListener('wheel', e => { e.preventDefault();distance=THREE.MathUtils.clamp(distance+Math.sign(e.deltaY)*.14,2.1,5.6); }, { passive:false });
         const draw = () => {
           if (disposed) return;
           if (!shell.isConnected) { cleanup(); return; }
           raf = requestAnimationFrame(draw);
           rotation += (targetRotation - rotation) * .12;
+          stage.dataset.zoom = distance.toFixed(2);
           model.rotation.y = rotation;
           camera.position.x = Math.sin(rotation) * distance;
           camera.position.z = Math.cos(rotation) * distance;
@@ -236,6 +261,9 @@
     });
     restart.addEventListener('click', () => { if (action) { action.reset(); action.play(); action.paused = !playing; } });
     speed.addEventListener('change', () => { if (action) action.timeScale = Number(speed.value); });
+    zoomIn.addEventListener('click', () => { distance = Math.max(2.1, distance - .28); });
+    zoomOut.addEventListener('click', () => { distance = Math.min(5.6, distance + .28); });
+    resetView.addEventListener('click', () => { targetRotation = 0; distance = 3.6; });
     shell.addEventListener('DOMNodeRemoved', () => { if (!shell.isConnected) cleanup(); }, { once: true });
     if ('IntersectionObserver' in w) {
       observer = new IntersectionObserver(entries => {

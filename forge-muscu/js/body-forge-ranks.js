@@ -115,6 +115,10 @@
     const viewControls=h('div',{class:'forge-avatar-3d-views','aria-label':'Orientation de l’avatar'},
       h('button',{type:'button',class:'forge-avatar-choice active','data-view':'front'},'Vue de face'),
       h('button',{type:'button',class:'forge-avatar-choice','data-view':'back'},'Vue de dos'));
+    const zoomControls=h('div',{class:'forge-avatar-3d-zoom','aria-label':'Zoom de l’avatar'},
+      h('button',{type:'button',class:'forge-avatar-choice','data-zoom':'out','aria-label':'Éloigner l’avatar'},'−'),
+      h('button',{type:'button',class:'forge-avatar-choice','data-zoom':'reset'},'Vue initiale'),
+      h('button',{type:'button',class:'forge-avatar-choice','data-zoom':'in','aria-label':'Rapprocher l’avatar'},'+'));
     const legend=h('div',{class:'forge-avatar-legend'},
       h('span',{class:'forge-avatar-legend-item'},h('i',{style:'background:'+AVATAR_ACCENT}), 'Muscles suivis'),
       h('span',{class:'forge-avatar-legend-item'},h('i',{style:'background:'+AVATAR_BASE}), 'À développer'));
@@ -125,6 +129,7 @@
       h('div',{class:'forge-avatar-controls'},initialButtons),
       stage,
       viewControls,
+      zoomControls,
       muscleDetails,
       figures,
       legend,
@@ -158,6 +163,10 @@
     section.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{
       section.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b===button));
       avatarApi?.setView(button.dataset.view);
+    }));
+    section.querySelectorAll('[data-zoom]').forEach(button=>button.addEventListener('click',()=>{
+      if(button.dataset.zoom==='reset')avatarApi?.reset();
+      else avatarApi?.zoom(button.dataset.zoom==='in'?1:-1);
     }));
     stage.addEventListener('forge-muscle-select',event=>{
       const group=event.detail?.muscle||'';

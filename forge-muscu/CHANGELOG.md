@@ -77,3 +77,12 @@ La branche reste en brouillon. La connexion e-mail réelle, la synchronisation m
 
 - Confirmation du run CI `45942696341` : build du site, médias CC0, tests Playwright mobile (390×844) et desktop (1365×900) réussis.
 - L'artefact Pages est construit et conservé pour QA ; le déploiement reste ignoré sur la branche de travail afin de protéger la production.
+
+
+## 29 novembre 2026 — interactions 3D enrichies
+
+- Zoom tactile à deux doigts réellement pris en charge sur l'avatar anatomique et les démonstrations d'exercices.
+- Contrôles de zoom visibles, retour à la vue initiale et rotation au doigt/souris.
+- Commandes clavier accessibles (flèches, + et −), canvas focalisable et libellés accessibles.
+- Gestes multipoints séparés de la sélection musculaire pour éviter les sélections involontaires pendant le zoom.
+- Cache PWA incrémenté à v38.
