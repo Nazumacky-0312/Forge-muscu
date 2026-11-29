@@ -5,7 +5,7 @@
   const FM = w.FM;
   if (!FM) return;
 
-  const BASE = 'https://cdn.jsdelivr.net/gh/alcazardaas/kimorel@master/assets/';
+  const BASE = 'https://cdn.jsdelivr.net/gh/alcazardaas/kimorel@f12c017a2570602dcb6024ed7ddc089cd41a6d5c/assets/';
   const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const ALIASES = {
     'ab-wheel-rollout': ['roue abdominale', 'ab wheel', 'ab wheel rollout'],
