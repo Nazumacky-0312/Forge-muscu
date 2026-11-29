@@ -126,6 +126,7 @@ function mount(container,initial){
   ground.rotation.x=-Math.PI/2;ground.position.y=-.018;ground.scale.set(1.3,1.3,1);scene.add(ground);
   let sex=initial.sex==='f'?'f':'m',ranks=initial.ranks||{},avatar=null,disposed=false,loadingToken=0,raf=0;
   let targetRotation=0,targetDistance=2.7,dragging=false,lastX=0;
+  const pointers=new Map();let pinchStart=0,pinchDistance=targetDistance;
   const status=document.createElement('div');status.className='forge-avatar-model-status';status.textContent='Chargement du modèle anatomique…';container.append(status);
   function frameModel(model,modelSex){
     avatar=model;scene.add(avatar);
@@ -164,12 +165,18 @@ function mount(container,initial){
   const canvas=renderer.domElement;
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
   let pointerStartX=0,pointerStartY=0,pointerMoved=false,selectedGroup='';
-  function pointerDown(e){dragging=true;lastX=e.clientX;pointerStartX=e.clientX;pointerStartY=e.clientY;pointerMoved=false;canvas.setPointerCapture?.(e.pointerId);}
+  function pointerDown(e){
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture?.(e.pointerId);
+    pointerStartX=e.clientX;pointerStartY=e.clientY;pointerMoved=false;
+    if(pointers.size===1){dragging=true;lastX=e.clientX;}
+    else if(pointers.size===2){const p=[...pointers.values()];pinchStart=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);pinchDistance=targetDistance;dragging=false;pointerMoved=true;}
+  }
   function pointerMove(e){
-    if(!dragging||!avatar)return;
-    const dx=e.clientX-lastX;lastX=e.clientX;
+    if(!pointers.has(e.pointerId)||!avatar)return;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(Math.abs(e.clientX-pointerStartX)>5||Math.abs(e.clientY-pointerStartY)>5)pointerMoved=true;
-    targetRotation+=dx*.009;
+    if(pointers.size>=2){const p=[...pointers.values()];const span=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);if(pinchStart>0)targetDistance=THREE.MathUtils.clamp(pinchDistance*(pinchStart/Math.max(1,span)),(avatar.userData.bodyHeight||1.7)*1.25,(avatar.userData.bodyHeight||1.7)*3.5);}
+    else if(dragging){const dx=e.clientX-lastX;lastX=e.clientX;targetRotation+=dx*.009;}
   }
   function selectMuscle(e){
     if(!avatar||pointerMoved)return;
@@ -192,15 +199,23 @@ function mount(container,initial){
     });
     container.dispatchEvent(new CustomEvent('forge-muscle-select',{detail:{muscle:selectedGroup,structure:owner.name}}));
   }
-  function pointerUp(e){dragging=false;selectMuscle(e);}
-  function pointerCancel(){dragging=false;pointerMoved=true;}
+  function pointerUp(e){const canSelect=pointers.size===1&&!pointerMoved;pointers.delete(e.pointerId);dragging=pointers.size===1;if(dragging)lastX=[...pointers.values()][0].x;if(!pointers.size)pinchStart=0;if(canSelect)selectMuscle(e);}
+  function pointerCancel(e){pointers.delete(e.pointerId);dragging=false;pointerMoved=true;if(!pointers.size)pinchStart=0;}
   function wheel(e){e.preventDefault();targetDistance=THREE.MathUtils.clamp(targetDistance+Math.sign(e.deltaY)*.12,1.65,4.8);}
   canvas.addEventListener('pointerdown',pointerDown);
   canvas.addEventListener('pointermove',pointerMove);
   canvas.addEventListener('pointerup',pointerUp);
   canvas.addEventListener('pointercancel',pointerCancel);
   canvas.addEventListener('wheel',wheel,{passive:false});
-  canvas.style.touchAction='pan-y';
+  canvas.tabIndex=0;canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Atlas musculaire 3D interactif. Flèches pour tourner, plus et moins pour zoomer.');
+  canvas.addEventListener('keydown',e=>{
+    const h=avatar?.userData.bodyHeight||1.7;
+    if(e.key==='ArrowLeft'){targetRotation-=.16;e.preventDefault();}
+    else if(e.key==='ArrowRight'){targetRotation+=.16;e.preventDefault();}
+    else if(e.key==='+'||e.key==='='){targetDistance=THREE.MathUtils.clamp(targetDistance-h*.12,h*1.25,h*3.5);e.preventDefault();}
+    else if(e.key==='-'||e.key==='_'){targetDistance=THREE.MathUtils.clamp(targetDistance+h*.12,h*1.25,h*3.5);e.preventDefault();}
+  });
+  canvas.style.touchAction='none';
   function animate(){
     if(disposed)return;
     raf=requestAnimationFrame(animate);
@@ -222,6 +237,7 @@ function mount(container,initial){
     setSex(value){const next=value==='f'?'f':'m';if(next!==sex)changeModel(next);},
     setView(value){targetRotation=value==='back'?Math.PI:0;},
     reset(){targetRotation=0;},
+    zoom(direction){const h=avatar?.userData.bodyHeight||1.7;targetDistance=THREE.MathUtils.clamp(targetDistance+(direction>0?-h*.18:h*.18),h*1.25,h*3.5);},
     dispose(){
       if(disposed)return;disposed=true;loadingToken++;cancelAnimationFrame(raf);resize.disconnect();
       canvas.removeEventListener('pointerdown',pointerDown);canvas.removeEventListener('pointermove',pointerMove);
