@@ -39,6 +39,8 @@ if (!viewerSource.includes('document.visibilityState') || !viewerSource.includes
       page.on('pageerror', error => errors.push(viewport.name + ': ' + error.message));
       await page.goto('http://127.0.0.1:' + port + '/#/exercices', { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => window.FM?.exercice3D?.resolve && window.FM?.EXERCICES?.length);
+      // Le module 3D est chargé en différé : rerendre la route après son initialisation.
+      await page.evaluate(() => window.FM.app.aller('#/exercices'));
       const coverage = await page.evaluate(() => {
         const exercises = window.FM.EXERCICES || [];
         const mapped = exercises.filter(item => window.FM.exercice3D.has(item));
