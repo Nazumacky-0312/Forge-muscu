@@ -161,14 +161,17 @@
     if (label) el.textContent = label;
     return el;
   }
-  function makeViewer(ex, slug) {
+  function makeViewer(ex, slug, compact) {
     const shell = node('section', 'forge-exercise-3d');
+    shell.dataset.model = slug;
+    if (compact) shell.classList.add('forge-exercise-3d-compact');
     shell.setAttribute('aria-label', 'Démonstration 3D de ' + (ex.nom || ex.name || 'l’exercice'));
     const stage = node('div', 'forge-exercise-3d-stage');
     const status = node('div', 'forge-exercise-3d-status', 'Préparation de la démonstration 3D…');
     stage.append(status);
     const variant = ID_VARIANTS[String(ex.id || '')];
     const variantNote = variant ? node('p', 'forge-exercise-3d-variant-note', 'Animation indicative : ' + variant.note) : null;
+    if (variantNote && compact) variantNote.hidden = true;
     const fallback = node('div', 'forge-exercise-3d-fallback');
     if (typeof original === 'function') {
       const visual = original.call(FM, ex, false);
@@ -187,6 +190,7 @@
     const resetView = node('button', 'btn petit', 'Vue initiale'); resetView.type = 'button'; resetView.disabled = true;
     const hint = node('span', 'forge-exercise-3d-hint', 'Glisse pour tourner · Pince ou utilise − / + pour zoomer');
     toolbar.append(play, restart, speed, zoomOut, zoomIn, resetView, hint);
+    toolbar.hidden = !!compact;
     shell.append(stage, toolbar);
     if (variantNote) shell.append(variantNote);
     shell.append(fallback);
@@ -238,18 +242,20 @@
         scene.background = new THREE.Color('#111a20');
         camera = new THREE.PerspectiveCamera(34, 1, 0.01, 100);
         renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1 : 1.35));
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.1;
-        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.enabled = !compact;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         stage.replaceChildren(renderer.domElement);
         const hemi = new THREE.HemisphereLight('#f4f7fa', '#3c4650', 2.1); scene.add(hemi);
-        const key = new THREE.DirectionalLight('#ffffff', 3.0); key.position.set(-3, 5, 4); key.castShadow = true; scene.add(key);
+        const key = new THREE.DirectionalLight('#ffffff', 3.0); key.position.set(-3, 5, 4); key.castShadow = !compact; scene.add(key);
         const fill = new THREE.DirectionalLight('#b4c8d8', 1.3); fill.position.set(3, 2, -3); scene.add(fill);
-        const floor = new THREE.Mesh(new THREE.CircleGeometry(1.05, 48), new THREE.MeshStandardMaterial({ color: '#202b32', roughness: .92 }));
-        floor.rotation.x = -Math.PI / 2; floor.position.y = -.012; floor.receiveShadow = true; scene.add(floor);
+        if (!compact) {
+          const floor = new THREE.Mesh(new THREE.CircleGeometry(1.05, 48), new THREE.MeshStandardMaterial({ color: '#202b32', roughness: .92 }));
+          floor.rotation.x = -Math.PI / 2; floor.position.y = -.012; floor.receiveShadow = true; scene.add(floor);
+        }
         const loader = new libs.GLTFLoader();
         const gltf = await loader.loadAsync(BASE + 'exercises/' + slug + '.glb');
         if (disposed) return;
@@ -369,11 +375,11 @@
     resolve,
     has(ex) { return !!resolve(ex); },
     isVariant(ex) { return !!ID_VARIANTS[String(ex?.id || '')]; },
-    createViewer(ex) { const slug = resolve(ex); return slug ? makeViewer(ex, slug) : null; }
+    createViewer(ex, compact) { const slug = resolve(ex); return slug ? makeViewer(ex, slug, !!compact) : null; }
   };
   FM.animationExercice = function (ex, compact) {
     const slug = resolve(ex);
-    if (!compact && slug) return makeViewer(ex, slug);
+    if (slug) return makeViewer(ex, slug, !!compact);
     return typeof original === 'function' ? original.call(FM, ex, compact) : null;
   };
 })(window);
