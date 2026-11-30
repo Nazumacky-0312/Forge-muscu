@@ -190,14 +190,16 @@
     shell.append(stage, toolbar);
     if (variantNote) shell.append(variantNote);
     shell.append(fallback);
-    let disposed = false, raf = 0, renderer, observer, resize, mixer, action, camera, scene, model, THREE, clock;
+    let disposed = false, raf = 0, renderer, observer, resize, mixer, action, camera, scene, model, THREE, clock, inViewport = false, drawFrame = null;
     let playing = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let rotation = 0, targetRotation = 0, distance = 3.6, dragging = false, lastX = 0;
     const pointers = new Map(); let pinchStart = 0, pinchDistance = distance;
     function cleanup() {
       if (disposed) return;
       disposed = true;
-      cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       observer?.disconnect(); resize?.disconnect();
       if (mixer) mixer.stopAllAction();
       if (model) {
@@ -211,6 +213,21 @@
       renderer?.dispose();
       if (stage.isConnected) stage.replaceChildren();
     }
+    function stopDraw() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      stage.dataset.rendering = 'false';
+    }
+    function scheduleDraw() {
+      if (disposed || !drawFrame || !inViewport || document.visibilityState === 'hidden' || raf) return;
+      stage.dataset.rendering = 'true';
+      raf = requestAnimationFrame(drawFrame);
+    }
+    function onVisibilityChange() {
+      if (document.visibilityState === 'hidden') stopDraw();
+      else scheduleDraw();
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange);
     const start = async () => {
       if (disposed || stage.dataset.started === 'true') return;
       stage.dataset.started = 'true';
@@ -290,10 +307,11 @@
           else if(e.key===' '){playing=!playing;action.paused=!playing;play.textContent=playing?'Pause':'Lire';e.preventDefault();}
         });
         renderer.domElement.addEventListener('wheel', e => { e.preventDefault();distance=THREE.MathUtils.clamp(distance+Math.sign(e.deltaY)*.14,2.1,5.6); }, { passive:false });
-        const draw = () => {
+        drawFrame = () => {
+          raf = 0;
           if (disposed) return;
           if (!shell.isConnected) { cleanup(); return; }
-          raf = requestAnimationFrame(draw);
+          if (!inViewport || document.visibilityState === 'hidden') return;
           rotation += (targetRotation - rotation) * .12;
           stage.dataset.zoom = distance.toFixed(2);
           model.rotation.y = rotation;
@@ -303,8 +321,9 @@
           const frameDelta = clock.getDelta();
           if (playing) mixer.update(Math.min(frameDelta, .1));
           renderer.render(scene,camera);
+          scheduleDraw();
         };
-        draw();
+        scheduleDraw();
       } catch (error) {
         console.warn('Forge Muscu — démonstration 3D indisponible :', error);
         if (!disposed) {
@@ -330,10 +349,18 @@
     shell.addEventListener('DOMNodeRemoved', () => { if (!shell.isConnected) cleanup(); }, { once: true });
     if ('IntersectionObserver' in w) {
       observer = new IntersectionObserver(entries => {
-        if (entries.some(e => e.isIntersecting)) { observer.disconnect(); start(); }
-      }, { rootMargin: '180px' });
+        const visible = entries.some(e => e.isIntersecting);
+        inViewport = visible;
+        if (visible) {
+          if (stage.dataset.started !== 'true') start();
+          else scheduleDraw();
+        } else stopDraw();
+      }, { rootMargin: '0px' });
       observer.observe(shell);
-    } else start();
+    } else {
+      inViewport = true;
+      start();
+    }
     return shell;
   }
 
