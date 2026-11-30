@@ -243,3 +243,10 @@ Continuer depuis la branche `forge-avatar-3d-integration`. Ne pas fusionner les 
 - Le rendu reprend lorsque le modèle redevient visible et lorsque l'utilisateur revient dans l'application ; la boucle est arrêtée au nettoyage du lecteur.
 - Ajout d'un contrôle Playwright mobile/desktop qui vérifie la suspension hors écran et la reprise à l'affichage.
 - Cache PWA incrémenté à v46. En attente de la CI avant fusion et publication.
+
+
+## Mise à jour du 30 novembre 2026 — horodatages de récupération
+
+- La récupération musculaire normalise désormais les timestamps Unix numériques exprimés en secondes vers les millisecondes, sans modifier les timestamps déjà en millisecondes ni les dates textuelles.
+- Le test de récupération vérifie côte à côte une séance récente stockée en millisecondes et une séance stockée en secondes, sur mobile et desktop.
+- Cache PWA incrémenté à v47. Validation CI requise avant fusion et publication.

@@ -33,10 +33,12 @@ const port = 4178;
         const app = window.FM.app;
         const exercise = window.FM.EXERCICES.find(ex => ex.muscles.includes('pectoraux') && ex.secondaires.includes('triceps'));
         if (!exercise) throw new Error('Exercice test avec muscles principaux et secondaires introuvable.');
-        app.etat.seances.push({
-          id: 'recovery-metadata-qa', nom: 'Test récupération', debut: Date.now(), fin: Date.now(),
-          exercices: [{ exId: exercise.id, series: [{ kg: 60, reps: 8, fait: true, type: 'travail' }] }]
-        });
+        const now = Date.now();
+        const series = [{ kg: 60, reps: 8, fait: true, type: 'travail' }];
+        app.etat.seances.push(
+          { id: 'recovery-metadata-ms-qa', nom: 'Test récupération millisecondes', debut: now, fin: now, exercices: [{ exId: exercise.id, series }] },
+          { id: 'recovery-metadata-sec-qa', nom: 'Test récupération secondes', debut: Math.floor(now / 1000), fin: Math.floor(now / 1000), exercices: [{ exId: exercise.id, series }] }
+        );
         app.sauver();
         app.rendre();
       });
@@ -49,8 +51,8 @@ const port = 4178;
       const tricepsVolume = await triceps.locator('.forge-recovery-details').textContent();
       const note = await page.locator('.forge-recovery-note').textContent();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-      if (!chestBreakdown.includes('1 directe(s)') || !tricepsBreakdown.includes('1 indirecte(s)') ||
-          !tricepsVolume.includes('0,5') || !note.includes('0,5') || overflow || errors.length) {
+      if (!chestBreakdown.includes('2 directe(s)') || !tricepsBreakdown.includes('2 indirecte(s)') ||
+          !tricepsVolume.includes('1') || !note.includes('1') || overflow || errors.length) {
         throw new Error('Le calcul par muscles principaux/secondaires ou le responsive est incorrect : ' +
           JSON.stringify({ viewport, chestBreakdown, tricepsBreakdown, tricepsVolume, note, overflow, errors }));
       }
