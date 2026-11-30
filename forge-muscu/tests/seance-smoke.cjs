@@ -36,6 +36,10 @@ const mime = {
       /* Le classement en ligne est testé côté Supabase séparément ; le smoke test UI utilise un flux vide déterministe. */
       await page.route('https://xqvmfdvzgywinddxkbdl.supabase.co/rest/v1/body_forge_leaderboard**', route =>
         route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+      /* La séance est un smoke test UI hors ligne : les modèles GLB externes
+         sont neutralisés ici ; leur rendu réel est vérifié dans exercise-3d-smoke. */
+      await page.route(/cdn\.jsdelivr\.net\/gh\/alcazardaas\/kimorel@[^/]+\/assets\/exercises\/[^/]+\.glb/i, route =>
+        route.fulfill({ status: 404, contentType: 'text/plain', body: 'GLB disabled in offline séance smoke test' }));
       page.on('pageerror', error => failures.push(`${viewport.name}: ${error.message}`));
       page.on('console', msg => { if (msg.type() === 'error' && !msg.text().includes('Failed to load resource')) failures.push(`${viewport.name} console: ${msg.text()}`); });
       page.on('requestfailed', req => {

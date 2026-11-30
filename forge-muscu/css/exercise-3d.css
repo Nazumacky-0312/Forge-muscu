@@ -17,3 +17,10 @@
 .forge-exercise-3d-stage canvas:focus-visible{outline:2px solid var(--accent,#c5f36b);outline-offset:-3px}
 
 .forge-exercise-3d-variant-note{margin:-4px 2px 2px;padding:10px 12px;border-left:3px solid var(--accent,#c5f36b);border-radius:0 9px 9px 0;background:rgba(197,243,107,.07);color:var(--texte-secondaire,#aeb9c1);font-size:12px;line-height:1.5}
+
+/* Aperçu compact : même GLB et même animation que la fiche, rendu allégé. */
+.forge-exercise-3d-compact{display:block;flex:0 0 96px;width:96px;max-width:96px;margin:0;gap:0;overflow:hidden;border-radius:12px}
+.forge-exercise-3d-compact .forge-exercise-3d-stage{width:96px;height:104px;min-height:104px;border-radius:12px}
+.forge-exercise-3d-compact .forge-exercise-3d-status,.forge-exercise-3d-compact .forge-exercise-3d-error{padding:6px;font-size:10px}
+.forge-exercise-3d-compact.forge-exercise-3d-unavailable .forge-exercise-3d-stage{height:104px;min-height:104px}
+.forge-exercise-3d-compact .forge-exercise-3d-error{font-size:10px}

@@ -257,3 +257,12 @@ Continuer depuis la branche `forge-avatar-3d-integration`. Ne pas fusionner les 
 - Le rendu reprend automatiquement au retour dans la zone visible ; le nettoyage déconnecte aussi l'observateur et l'écouteur de visibilité.
 - Ajout d'une vérification Playwright de suspension/reprise dans le test Body Forge.
 - Cache PWA v47 partagé avec le correctif récupération fusionné sur main.
+
+
+## Mise à jour du 30 novembre 2026 — cohérence des aperçus 3D
+
+- La bibliothèque d'exercices utilise désormais le même fichier GLB et la même animation que la fiche détaillée, au lieu de l'ancienne illustration compacte.
+- Les vignettes compactes conservent le même personnage et le même mouvement, sans barre de commandes ; leur rendu est allégé (résolution réduite, ombres et socle désactivés).
+- Le chargement reste différé à l'entrée dans la zone visible et le rendu est suspendu hors écran / en arrière-plan.
+- Les exercices sans correspondance 3D conservent leur média de secours ; aucune animation approximative n'est attribuée artificiellement.
+- Cache PWA incrémenté à v48 ; test Playwright étendu pour comparer le modèle de la vignette avec le mapping de la fiche sur mobile et desktop.

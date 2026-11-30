@@ -39,6 +39,8 @@ if (!viewerSource.includes('document.visibilityState') || !viewerSource.includes
       page.on('pageerror', error => errors.push(viewport.name + ': ' + error.message));
       await page.goto('http://127.0.0.1:' + port + '/#/exercices', { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => window.FM?.exercice3D?.resolve && window.FM?.EXERCICES?.length);
+      // Le module 3D est chargé en différé : rerendre la route après son initialisation.
+      await page.evaluate(() => window.FM.app.aller('#/exercices'));
       const coverage = await page.evaluate(() => {
         const exercises = window.FM.EXERCICES || [];
         const mapped = exercises.filter(item => window.FM.exercice3D.has(item));
@@ -46,6 +48,17 @@ if (!viewerSource.includes('document.visibilityState') || !viewerSource.includes
       });
       if (coverage.mapped < 60) throw new Error('Couverture 3D insuffisante : ' + coverage.mapped + '/' + coverage.total + ' exercices associés (objectif : 60).');
       if (coverage.variants < 28) throw new Error('Les variantes 3D ne sont pas toutes signalées : ' + coverage.variants);
+      const libraryPreview = page.locator('.forge-library-row .forge-exercise-3d-compact').first();
+      await libraryPreview.waitFor();
+      await libraryPreview.scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => !!document.querySelector('.forge-library-row .forge-exercise-3d-compact canvas') || !!document.querySelector('.forge-library-row .forge-exercise-3d-compact.forge-exercise-3d-unavailable'));
+      const previewModel = await libraryPreview.getAttribute('data-model');
+      const sameModel = await page.evaluate(model => {
+        const row = document.querySelector('.forge-library-row .forge-exercise-3d-compact');
+        const ex = window.FM.EXERCICES.find(item => item.id === row?.closest('.forge-library-row')?.querySelector('a[href*="#/exercice/"]')?.getAttribute('href')?.split('/').pop());
+        return !!ex && model === window.FM.exercice3D.resolve(ex) && model === row?.dataset.model;
+      }, previewModel);
+      if (!previewModel || !sameModel) throw new Error('La vignette de la bibliothèque ne réutilise pas le modèle 3D exact de la fiche exercice.');
       const notes = await page.evaluate(() => {
         const variantViewer = window.FM.exercice3D.createViewer(window.FM.EX.presse_pecs);
         const exactViewer = window.FM.exercice3D.createViewer(window.FM.EX.dc_barre);
