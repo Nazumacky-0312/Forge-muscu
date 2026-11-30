@@ -12,7 +12,7 @@
   const timeOf=session=>{
     const raw=session&&(session.debut||session.date||session.fin||session.createdAt);
     if(!raw)return 0;
-    let parsed=typeof raw==='string'?(/^\\d{10,13}$/.test(raw.trim())?Number(raw):Date.parse(raw)):Number(raw);
+    let parsed=typeof raw==='string'?(/^\d{10,13}$/.test(raw.trim())?Number(raw):Date.parse(raw)):Number(raw);
     if(parsed>0&&parsed<1e12)parsed*=1000;
     return Number.isFinite(parsed)?parsed:0;
   };

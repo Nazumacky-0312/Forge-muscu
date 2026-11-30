@@ -36,7 +36,7 @@ const port = 4194;
         if (!exercise) throw new Error('Exercice test pectoraux/triceps introuvable.');
         const now = Date.now();
         app.etat.seances.push(
-          { id:'weekly-current', debut:now-86400000, exercices:[{exId:exercise.id,series:[
+          { id:'weekly-current', debut:String(now-86400000), exercices:[{exId:exercise.id,series:[
             {fait:true,type:'travail',kg:60,reps:8},
             {fait:true,type:'travail',kg:60,reps:8},
             {fait:true,type:'echauffement',kg:30,reps:10}
@@ -52,6 +52,10 @@ const port = 4194;
       const triceps = page.locator('.forge-coach-weekly-row').filter({hasText:'Triceps'});
       await chest.waitFor();await triceps.waitFor();
       const chestText = await chest.textContent(), tricepsText = await triceps.textContent();
+      const insight = page.locator('.forge-coach-insight-card').first();
+      await insight.waitFor();
+      const insightText = await insight.textContent();
+      if (!insightText.includes('60 kg × 8 reps')) throw new Error('Le Coach doit inclure une séance dont la date est un timestamp numérique sous forme de chaîne : ' + insightText);
       if (!chestText.includes('2 série(s) eq.') || !chestText.includes('2 directe(s)') ||
           !tricepsText.includes('1 série(s) eq.') || !tricepsText.includes('2 indirecte(s)') ||
           !chestText.includes('0 %')) {
