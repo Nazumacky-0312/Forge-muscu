@@ -117,7 +117,7 @@ if (!avatarSource.includes('function scheduleAnimation()') || !avatarSource.incl
       await page.locator('.forge-avatar-3d-stage').scrollIntoViewIfNeeded();
       await page.waitForFunction(() => !!document.querySelector('.forge-avatar-3d-stage')?.dataset.avatarZoom);
       await page.waitForFunction(() => document.querySelector('.forge-avatar-3d-stage')?.dataset.avatarRendering === 'true');
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await page.waitForFunction(() => document.querySelector('.forge-avatar-3d-stage')?.dataset.avatarRendering === 'false');
       await page.locator('.forge-avatar-3d-stage').scrollIntoViewIfNeeded();
       await page.waitForFunction(() => document.querySelector('.forge-avatar-3d-stage')?.dataset.avatarRendering === 'true');
