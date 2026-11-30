@@ -190,7 +190,7 @@
     shell.append(stage, toolbar);
     if (variantNote) shell.append(variantNote);
     shell.append(fallback);
-    let disposed = false, raf = 0, renderer, observer, resize, mixer, action, camera, scene, model, THREE;
+    let disposed = false, raf = 0, renderer, observer, resize, mixer, action, camera, scene, model, THREE, clock;
     let playing = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let rotation = 0, targetRotation = 0, distance = 3.6, dragging = false, lastX = 0;
     const pointers = new Map(); let pinchStart = 0, pinchDistance = distance;
@@ -248,6 +248,7 @@
         model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
         scene.add(model);
         mixer = new THREE.AnimationMixer(model);
+        clock = new THREE.Clock();
         action = mixer.clipAction(clip);
         action.setLoop(THREE.LoopRepeat, Infinity);
         action.timeScale = Number(speed.value);
@@ -299,7 +300,8 @@
           camera.position.x = Math.sin(rotation) * distance;
           camera.position.z = Math.cos(rotation) * distance;
           camera.lookAt(0,targetY,0);
-          if (playing) mixer.update(1/60);
+          const frameDelta = clock.getDelta();
+          if (playing) mixer.update(Math.min(frameDelta, .1));
           renderer.render(scene,camera);
         };
         draw();
