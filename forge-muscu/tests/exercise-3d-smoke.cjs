@@ -6,6 +6,12 @@ const { chromium } = require('playwright');
 const root = path.resolve(process.env.FORGE_SITE || 'public');
 const port = 4191;
 
+// Une animation doit avancer avec le temps écoulé, pas avec le nombre d'images affichées.
+const viewerSource = fs.readFileSync(path.join(root, 'js/exercise-3d.js'), 'utf8');
+if (!viewerSource.includes('clock = new THREE.Clock()') || !viewerSource.includes('clock.getDelta()') || !viewerSource.includes('Math.min(frameDelta, .1)')) {
+  throw new Error('Le lecteur 3D doit utiliser un delta temporel réel, plafonné pour éviter les sauts après une mise en veille.');
+}
+
 (async () => {
   const server = http.createServer((req, res) => {
     const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1:' + port).pathname);
