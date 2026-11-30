@@ -227,3 +227,11 @@ Continuer depuis la branche `forge-avatar-3d-integration`. Ne pas fusionner les 
 - Correction du parseur du bilan par exercice : les timestamps numériques stockés sous forme de chaînes sont maintenant reconnus au lieu d'être interprétés comme des dates textuelles invalides.
 - Extension du test Coach : la séance récente utilise volontairement un timestamp numérique en chaîne ; le bilan doit afficher la charge réellement enregistrée.
 - Cette modification est isolée sur `fix/coach-insights-timestamp` et doit passer la CI mobile/desktop avant toute fusion ou publication.
+
+
+## Mise à jour du 30 novembre 2026 — synchronisation des animations 3D
+
+- Correction du lecteur 3D : les animations utilisent maintenant le temps réellement écoulé entre deux images, au lieu d'avancer d'une durée fixe par image. Leur vitesse reste donc cohérente sur les écrans 60 Hz, 90 Hz et 120 Hz.
+- Le delta est plafonné après une mise en veille ou une longue interruption pour éviter un saut brutal de l'animation.
+- Ajout d'une vérification de non-régression dans le test du lecteur 3D et incrémentation du cache PWA v45.
+- En attente des tests CI mobile/desktop et du déploiement Pages.
