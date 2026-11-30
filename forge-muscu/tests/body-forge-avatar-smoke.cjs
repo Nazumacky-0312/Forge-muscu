@@ -114,6 +114,7 @@ if (!avatarSource.includes('function scheduleAnimation()') || !avatarSource.incl
     await zoomControls.waitFor({ state: 'attached' });
     if (await zoomControls.getByRole('button', { name: 'Rapprocher l’avatar' }).count() !== 1 || await zoomControls.getByRole('button', { name: 'Éloigner l’avatar' }).count() !== 1) throw new Error('Les commandes de zoom Body Forge sont absentes.');
     if (mobile.stageLoaded) {
+      await page.locator('.forge-avatar-3d-stage').scrollIntoViewIfNeeded();
       await page.waitForFunction(() => !!document.querySelector('.forge-avatar-3d-stage')?.dataset.avatarZoom);
       await page.waitForFunction(() => document.querySelector('.forge-avatar-3d-stage')?.dataset.avatarRendering === 'true');
       await page.evaluate(() => window.scrollTo(0, 0));
