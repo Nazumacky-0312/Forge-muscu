@@ -250,3 +250,10 @@ Continuer depuis la branche `forge-avatar-3d-integration`. Ne pas fusionner les 
 - La récupération musculaire normalise désormais les timestamps Unix numériques exprimés en secondes vers les millisecondes, sans modifier les timestamps déjà en millisecondes ni les dates textuelles.
 - Le test de récupération vérifie côte à côte une séance récente stockée en millisecondes et une séance stockée en secondes, sur mobile et desktop.
 - Cache PWA incrémenté à v47. Validation CI requise avant fusion et publication.
+
+## Mise à jour du 30 novembre 2026 — optimisation de Body Forge 3D
+
+- L'avatar anatomique homme/femme suspend maintenant sa boucle WebGL quand il sort de l'écran ou quand l'application passe en arrière-plan.
+- Le rendu reprend automatiquement au retour dans la zone visible ; le nettoyage déconnecte aussi l'observateur et l'écouteur de visibilité.
+- Ajout d'une vérification Playwright de suspension/reprise dans le test Body Forge.
+- Cache PWA v47 partagé avec le correctif récupération fusionné sur main.
