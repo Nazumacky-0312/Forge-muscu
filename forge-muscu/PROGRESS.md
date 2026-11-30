@@ -220,3 +220,10 @@ Continuer depuis la branche `forge-avatar-3d-integration`. Ne pas fusionner les 
 - Préservation des modèles masculin/féminin et du surlignage musculaire vert unique.
 - Ajout d'une vérification automatisée du style studio au test avatar.
 - À valider : CI mobile/desktop et publication Pages.
+
+
+## Mise à jour du 30 novembre 2026 — fiabilisation des dates du Coach
+
+- Correction du parseur du bilan par exercice : les timestamps numériques stockés sous forme de chaînes sont maintenant reconnus au lieu d'être interprétés comme des dates textuelles invalides.
+- Extension du test Coach : la séance récente utilise volontairement un timestamp numérique en chaîne ; le bilan doit afficher la charge réellement enregistrée.
+- Cette modification est isolée sur `fix/coach-insights-timestamp` et doit passer la CI mobile/desktop avant toute fusion ou publication.
