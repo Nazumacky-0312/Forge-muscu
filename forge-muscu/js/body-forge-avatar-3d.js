@@ -149,7 +149,8 @@ function mount(container,initial){
   shadowContext.fillStyle=shadowGradient;shadowContext.fillRect(0,0,256,256);
   const contactShadow=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.25),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false,opacity:.72}));
   contactShadow.rotation.x=-Math.PI/2;contactShadow.position.y=.012;contactShadow.renderOrder=1;scene.add(contactShadow);
-  let sex=initial.sex==='f'?'f':'m',ranks=initial.ranks||{},avatar=null,disposed=false,loadingToken=0,raf=0;
+  let sex=initial.sex==='f'?'f':'m',ranks=initial.ranks||{},avatar=null,disposed=false,loadingToken=0,raf=0,observer=null,inViewport=false;
+  container.dataset.avatarRendering='false';
   let targetRotation=0,targetDistance=2.7,dragging=false,lastX=0;
   const pointers=new Map();let pinchStart=0,pinchDistance=targetDistance;
   const status=document.createElement('div');status.className='forge-avatar-model-status';status.textContent='Chargement du modèle anatomique…';container.append(status);
@@ -245,23 +246,51 @@ function mount(container,initial){
     else if(e.key==='-'||e.key==='_'){targetDistance=THREE.MathUtils.clamp(targetDistance+h*.12,h*1.25,h*3.5);e.preventDefault();}
   });
   canvas.style.touchAction='none';
-  function animate(){
-    if(disposed)return;
+  function stopAnimation(){
+    if(raf)cancelAnimationFrame(raf);
+    raf=0;
+    container.dataset.avatarRendering='false';
+  }
+  function scheduleAnimation(){
+    if(disposed||!inViewport||document.visibilityState==='hidden'||raf)return;
+    container.dataset.avatarRendering='true';
     raf=requestAnimationFrame(animate);
+  }
+  function onVisibilityChange(){
+    if(document.visibilityState==='hidden')stopAnimation();
+    else scheduleAnimation();
+  }
+  function animate(){
+    raf=0;
+    if(disposed||!inViewport||document.visibilityState==='hidden'){
+      stopAnimation();
+      return;
+    }
     if(avatar)avatar.rotation.y+=(targetRotation-avatar.rotation.y)*.09;
-    const h=avatar?.userData.bodyHeight||1.7;
     container.dataset.avatarZoom=targetDistance.toFixed(2);
     const wantedZ=targetDistance;
     camera.position.z+=(wantedZ-camera.position.z)*.08;
     renderer.render(scene,camera);
+    scheduleAnimation();
   }
-  animate();
+  document.addEventListener('visibilitychange',onVisibilityChange);
   const resize=new ResizeObserver(()=>{
     if(disposed)return;
     const w=Math.max(220,container.clientWidth||300),h=Math.max(320,container.clientHeight||390);
     camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
   });
   resize.observe(container);
+  if('IntersectionObserver' in window){
+    observer=new IntersectionObserver(entries=>{
+      inViewport=entries.some(entry=>entry.isIntersecting);
+      if(inViewport)scheduleAnimation();
+      else stopAnimation();
+    },{rootMargin:'0px'});
+    observer.observe(container);
+  }else{
+    inViewport=true;
+    scheduleAnimation();
+  }
   changeModel(sex);
   const api={
     setSex(value){const next=value==='f'?'f':'m';if(next!==sex)changeModel(next);},
@@ -269,12 +298,12 @@ function mount(container,initial){
     reset(){targetRotation=0;const h=avatar?.userData.bodyHeight||1.7;targetDistance=h*1.95;},
     zoom(direction){const h=avatar?.userData.bodyHeight||1.7;targetDistance=THREE.MathUtils.clamp(targetDistance+(direction>0?-h*.18:h*.18),h*1.25,h*3.5);},
     dispose(){
-      if(disposed)return;disposed=true;loadingToken++;cancelAnimationFrame(raf);resize.disconnect();
+      if(disposed)return;disposed=true;loadingToken++;stopAnimation();observer?.disconnect();document.removeEventListener('visibilitychange',onVisibilityChange);resize.disconnect();
       canvas.removeEventListener('pointerdown',pointerDown);canvas.removeEventListener('pointermove',pointerMove);
       canvas.removeEventListener('pointerup',pointerUp);canvas.removeEventListener('pointercancel',pointerCancel);
       canvas.removeEventListener('wheel',wheel);
       if(avatar){scene.remove(avatar);avatar.traverse(n=>{if(n.isMesh&&n.material)n.material.dispose();});}
-      renderer.dispose();delete container.dataset.avatarLoaded;delete container.dataset.avatarSex;delete container.dataset.muscleMeshes;delete container.dataset.skinMeshes;delete container.dataset.avatarRenderStyle;container.replaceChildren();
+      renderer.dispose();delete container.dataset.avatarLoaded;delete container.dataset.avatarSex;delete container.dataset.muscleMeshes;delete container.dataset.skinMeshes;delete container.dataset.avatarRenderStyle;delete container.dataset.avatarRendering;container.replaceChildren();
     }
   };
   container.__forge3d=api;return api;

@@ -243,3 +243,11 @@ Continuer depuis la branche `forge-avatar-3d-integration`. Ne pas fusionner les 
 - Le rendu reprend lorsque le modèle redevient visible et lorsque l'utilisateur revient dans l'application ; la boucle est arrêtée au nettoyage du lecteur.
 - Ajout d'un contrôle Playwright mobile/desktop qui vérifie la suspension hors écran et la reprise à l'affichage.
 - Cache PWA incrémenté à v46. En attente de la CI avant fusion et publication.
+
+
+## Mise à jour du 30 novembre 2026 — optimisation de Body Forge 3D
+
+- L'avatar anatomique homme/femme suspend maintenant sa boucle WebGL quand il sort de l'écran ou quand l'application passe en arrière-plan.
+- Le rendu reprend automatiquement au retour dans la zone visible ; le nettoyage déconnecte aussi l'observateur et l'écouteur de visibilité.
+- Ajout d'une vérification Playwright de suspension/reprise dans le test Body Forge.
+- Cache PWA incrémenté à v47. En attente des tests CI avant fusion et publication.
