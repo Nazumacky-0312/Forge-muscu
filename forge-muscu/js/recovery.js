@@ -14,8 +14,8 @@
   };
   function sessionTime(session){
     const raw=session.debut||session.date||0;
-    const numeric=Number(raw);
-    if(Number.isFinite(numeric)&&numeric>0)return numeric;
+    const numeric=typeof raw==='number'||(typeof raw==='string'&&raw.trim()!==''&&Number.isFinite(Number(raw)))?Number(raw):NaN;
+    if(Number.isFinite(numeric)&&numeric>0)return numeric<1e11?numeric*1000:numeric;
     const parsed=Date.parse(raw);
     return Number.isFinite(parsed)?parsed:0;
   }
