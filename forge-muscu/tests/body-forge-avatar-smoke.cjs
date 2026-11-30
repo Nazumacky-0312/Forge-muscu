@@ -5,6 +5,10 @@ const { chromium } = require('playwright');
 
 const root = path.resolve(process.env.FORGE_SITE || 'public');
 const port = 4174;
+const avatarSource = fs.readFileSync(path.join(root, 'js/body-forge-avatar-3d.js'), 'utf8');
+if (!avatarSource.includes('function scheduleAnimation()') || !avatarSource.includes('document.visibilityState') || !avatarSource.includes("container.dataset.avatarRendering='false'") || !avatarSource.includes("container.dataset.avatarRendering='true'")) {
+  throw new Error('Body Forge doit suspendre son rendu hors écran et en arrière-plan, puis le reprendre au retour.');
+}
 
 (async () => {
   const server = http.createServer((req, res) => {
@@ -111,6 +115,11 @@ const port = 4174;
     if (await zoomControls.getByRole('button', { name: 'Rapprocher l’avatar' }).count() !== 1 || await zoomControls.getByRole('button', { name: 'Éloigner l’avatar' }).count() !== 1) throw new Error('Les commandes de zoom Body Forge sont absentes.');
     if (mobile.stageLoaded) {
       await page.waitForFunction(() => !!document.querySelector('.forge-avatar-3d-stage')?.dataset.avatarZoom);
+      await page.waitForFunction(() => document.querySelector('.forge-avatar-3d-stage')?.dataset.avatarRendering === 'true');
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForFunction(() => document.querySelector('.forge-avatar-3d-stage')?.dataset.avatarRendering === 'false');
+      await page.locator('.forge-avatar-3d-stage').scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => document.querySelector('.forge-avatar-3d-stage')?.dataset.avatarRendering === 'true');
       const before = Number(await page.locator('.forge-avatar-3d-stage').getAttribute('data-avatar-zoom'));
       await zoomControls.getByRole('button', { name: 'Rapprocher l’avatar' }).click();
       await page.waitForFunction(initial => Number(document.querySelector('.forge-avatar-3d-stage')?.dataset.avatarZoom) < initial, before);
