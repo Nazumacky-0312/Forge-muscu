@@ -235,3 +235,11 @@ Continuer depuis la branche `forge-avatar-3d-integration`. Ne pas fusionner les 
 - Le delta est plafonné après une mise en veille ou une longue interruption pour éviter un saut brutal de l'animation.
 - Ajout d'une vérification de non-régression dans le test du lecteur 3D et incrémentation du cache PWA v45.
 - En attente des tests CI mobile/desktop et du déploiement Pages.
+
+
+## Mise à jour du 30 novembre 2026 — rendu 3D adaptatif à la visibilité
+
+- Le lecteur d'exercices 3D ne planifie plus de rendu continu lorsque son modèle est hors écran ou lorsque l'onglet est en arrière-plan.
+- Le rendu reprend lorsque le modèle redevient visible et lorsque l'utilisateur revient dans l'application ; la boucle est arrêtée au nettoyage du lecteur.
+- Ajout d'un contrôle Playwright mobile/desktop qui vérifie la suspension hors écran et la reprise à l'affichage.
+- Cache PWA incrémenté à v46. En attente de la CI avant fusion et publication.

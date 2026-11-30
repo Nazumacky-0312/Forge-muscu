@@ -11,6 +11,9 @@ const viewerSource = fs.readFileSync(path.join(root, 'js/exercise-3d.js'), 'utf8
 if (!viewerSource.includes('clock = new THREE.Clock()') || !viewerSource.includes('clock.getDelta()') || !viewerSource.includes('Math.min(frameDelta, .1)')) {
   throw new Error('Le lecteur 3D doit utiliser un delta temporel réel, plafonné pour éviter les sauts après une mise en veille.');
 }
+if (!viewerSource.includes('document.visibilityState') || !viewerSource.includes('function scheduleDraw()') || !viewerSource.includes("stage.dataset.rendering = 'false'") || !viewerSource.includes("stage.dataset.rendering = 'true'")) {
+  throw new Error('Le lecteur 3D doit suspendre son rendu hors écran et en arrière-plan, puis le reprendre au retour.');
+}
 
 (async () => {
   const server = http.createServer((req, res) => {
@@ -69,6 +72,11 @@ if (!viewerSource.includes('clock = new THREE.Clock()') || !viewerSource.include
       const viewer = page.locator('#forge-3d-smoke-viewer');
       await viewer.waitFor();
       await viewer.scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => document.querySelector('#forge-3d-smoke-viewer .forge-exercise-3d-stage')?.dataset.rendering === 'true');
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForFunction(() => document.querySelector('#forge-3d-smoke-viewer .forge-exercise-3d-stage')?.dataset.rendering === 'false');
+      await page.locator('#forge-3d-smoke-viewer').scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => document.querySelector('#forge-3d-smoke-viewer .forge-exercise-3d-stage')?.dataset.rendering === 'true');
       await viewer.getByRole('button', { name: /Pause|Lire/ }).waitFor();
       await viewer.getByRole('combobox', { name: 'Vitesse de l’animation' }).waitFor();
       await page.waitForFunction(() => {
