@@ -38,7 +38,7 @@ const mime = {
         route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
       /* La séance est un smoke test UI hors ligne : les modèles GLB externes
          sont neutralisés ici ; leur rendu réel est vérifié dans exercise-3d-smoke. */
-      await page.route(/cdn\\.jsdelivr\\.net\\/gh\\/alcazardaas\\/kimorel@[^/]+\\/assets\\/exercises\\/[^/]+\\.glb/i, route =>
+      await page.route(/cdn\.jsdelivr\.net\/gh\/alcazardaas\/kimorel@[^/]+\/assets\/exercises\/[^/]+\.glb/i, route =>
         route.fulfill({ status: 404, contentType: 'text/plain', body: 'GLB disabled in offline séance smoke test' }));
       page.on('pageerror', error => failures.push(`${viewport.name}: ${error.message}`));
       page.on('console', msg => { if (msg.type() === 'error' && !msg.text().includes('Failed to load resource')) failures.push(`${viewport.name} console: ${msg.text()}`); });
