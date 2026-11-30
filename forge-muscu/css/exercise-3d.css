@@ -22,6 +22,5 @@
 .forge-exercise-3d-compact{display:block;flex:0 0 96px;width:96px;max-width:96px;margin:0;gap:0;overflow:hidden;border-radius:12px}
 .forge-exercise-3d-compact .forge-exercise-3d-stage{width:96px;height:104px;min-height:104px;border-radius:12px}
 .forge-exercise-3d-compact .forge-exercise-3d-status,.forge-exercise-3d-compact .forge-exercise-3d-error{padding:6px;font-size:10px}
-.forge-exercise-3d-compact .forge-exercise-3d-fallback{display:none!important}
 .forge-exercise-3d-compact.forge-exercise-3d-unavailable .forge-exercise-3d-stage{height:104px;min-height:104px}
 .forge-exercise-3d-compact .forge-exercise-3d-error{font-size:10px}
