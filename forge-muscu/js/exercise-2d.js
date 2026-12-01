@@ -74,7 +74,7 @@
   ];
 
   function assetFor(ex) {
-    if (['planche', 'suspension', 'curl_serviette', 'shrug_elastique'].includes(ex.id)) return '';
+    if (['planche', 'suspension', 'curl_serviette', 'shrug_elastique'].includes(ex.id) || /planche|gainage|suspension|dead hang/.test(normalize(ex.nom || ex.name))) return '';
     if (ID_ASSETS[ex.id]) return ID_ASSETS[ex.id];
     const name = normalize(ex.nom || ex.name);
     for (const [pattern, slug] of NAME_ASSETS) if (pattern.test(name)) return slug;
