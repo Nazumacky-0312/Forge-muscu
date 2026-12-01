@@ -100,18 +100,19 @@
   function svgFallback(ex, motion) {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
+    const prefix = 'forge2d-' + String(ex.id || 'exercise').replace(/[^a-z0-9_-]/gi, '-');
     svg.setAttribute('viewBox', '0 0 360 230');
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', 'Animation 2D indicative : ' + (ex.nom || ex.name || 'exercice'));
     svg.classList.add('forge-2d-athlete', 'motion-' + motion);
     svg.innerHTML = `
       <defs>
-        <linearGradient id="forge2d-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1b2931"/><stop offset="1" stop-color="#0e171d"/></linearGradient>
+        <linearGradient id="${prefix}-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1b2931"/><stop offset="1" stop-color="#0e171d"/></linearGradient>
         <linearGradient id="forge2d-body" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#d8e2e7"/><stop offset="1" stop-color="#82949e"/></linearGradient>
-        <filter id="forge2d-shadow"><feGaussianBlur stdDeviation="5"/></filter>
+        <filter id="${prefix}-shadow"><feGaussianBlur stdDeviation="5"/></filter>
       </defs>
-      <rect width="360" height="230" rx="18" fill="url(#forge2d-bg)"/>
-      <ellipse cx="180" cy="199" rx="95" ry="9" fill="#000" opacity=".28" filter="url(#forge2d-shadow)"/>
+      <rect width="360" height="230" rx="18" fill="url(#${prefix}-bg)"/>
+      <ellipse cx="180" cy="199" rx="95" ry="9" fill="#000" opacity=".28" filter="url(#${prefix}-shadow)"/>
       <path d="M25 199H335" stroke="#51616b" stroke-width="2" opacity=".5"/>
       <g class="forge2d-person">
         <circle cx="180" cy="45" r="18" fill="#e6c6a9"/>
