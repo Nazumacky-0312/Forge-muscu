@@ -1,0 +1,11 @@
+Forge Muscu — modèles 3D originaux complémentaires
+
+Les sept fichiers GLB forge-*.glb sont générés à la construction du site à partir du générateur de personnage et d'animation Kimorel, épinglé au commit f12c017a2570602dcb6024ed7ddc089cd41a6d5c.
+
+- Code du générateur amont : licence MIT.
+- Géométrie du personnage, mouvements et équipements générés : CC0 1.0, selon la déclaration de provenance de Kimorel.
+- Les mouvements Forge ajoutés sont des animations originales et éducatives, pas des données de capture de mouvement ni une validation clinique.
+- Les GLB sont construits avec le même maillage humain neutre et le même rig à 20 articulations que les autres aperçus Kimorel.
+
+Source : https://github.com/alcazardaas/kimorel
+Licence des assets générés : https://creativecommons.org/publicdomain/zero/1.0/
