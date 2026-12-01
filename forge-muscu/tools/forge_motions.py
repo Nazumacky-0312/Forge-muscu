@@ -62,6 +62,13 @@ def pose(bones, time, exercise, k, squat_pose=None):
                 [(.33, .96 + .045 * amount, .04), (-.33, .96 + .045 * amount, .04)],
                 hand_rotation,
             )
+        elif exercise == "forge-shrug-band":
+            hand_rotation = k.axis_x(-math.pi / 2)
+            _hands(
+                bones, result, k,
+                [(.095, 1.0 + .045 * amount, .04), (-.095, 1.0 + .045 * amount, .04)],
+                hand_rotation,
+            )
         return result
 
     if exercise in ("forge-farmer-carry", "forge-suitcase-carry"):
