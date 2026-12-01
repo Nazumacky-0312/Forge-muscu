@@ -8,45 +8,68 @@
   const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
   const ID_ASSETS = {
-    dc_barre: 'bench-press', dc_halteres: 'dumbbell-chest-press',
-    di_barre: 'incline-bench-press', di_halteres: 'incline-bench-press',
+    dc_barre: 'bench-press', dc_halteres: 'dumbbell-floor-press',
+    di_barre: 'incline-bench-press', di_halteres: 'incline-dumbbell-press',
     squat_pdc: 'squat', goblet: 'squat', presse_cuisses: 'leg-press',
     rdl_barre: 'deadlift', farmer: 'farmers-walk', suitcase: 'suitcase-carry',
-    rowing_barre: 'seated-cable-row', rowing_haltere: 'dumbbell-row',
+    rowing_barre: 'bent-over-row', rowing_haltere: 'dumbbell-row',
     tirage_vertical: 'lat-pulldown', pull_up: 'pull-up',
     curl_barre: 'barbell-curl', curl_halteres: 'cable-curl',
-    curl_marteau: 'hammer-curls', triceps_poulie: 'cable-curl',
-    presse_epaules: 'overhead-press', presse_halteres: 'dumbbell-shoulder-press',
-    elevation_laterale: 'lateral-raises', oiseau: 'face-pulls',
-    hip_thrust: 'glute-bridge', leg_curl: 'leg-curl',
+    curl_marteau: 'hammer-curls', triceps_poulie: 'tricep-pushdowns',
+    presse_epaules: 'shoulder-press-machine', presse_halteres: 'dumbbell-shoulder-press',
+    elevation_laterale: 'lateral-raises', oiseau: 'reverse-pec-deck',
+    hip_thrust: 'hip-thrusts', hip_uni: 'single-leg-glute-bridge', leg_curl: 'leg-curl',
     extension_jambes: 'leg-extension', mollets_assis: 'calf-raises',
     crunch: 'crunches', crunch_poulie: 'cable-crunch',
-    dips: 'bench-dip', pompes: 'push-up', planche: 'plank',
-    deadlift: 'deadlift', roulette: 'ab-wheel-rollout'
+    dips: 'dips', pompes: 'push-up', planche: 'plank',
+    deadlift: 'deadlift', roulette: 'ab-wheel-rollout',
+    ext_poignets: 'dumbbell-reverse-wrist-curl', suspension: 'dead-hang',
+    mollets_assis: 'seated-calf-raise', releve_sol: 'straight-leg-raise',
+    shrug_halteres: 'dumbbell-shrug', shrug_barre: 'shrugs', shrug_elastique: 'cable-shrug',
+    ytw_sol: 'reverse-snow-angels', serviette: 'towel-wring',
+    curl_marteau: 'hammer-curls', marteau_poulie: 'rope-hammer-curl',
+    marteau_elastique: 'band-bicep-curl', curl_inverse: 'reverse-curl',
+    crunch_poulie: 'cable-crunch', woodchop: 'cable-woodchopper',
+    presse_pecs: 'chest-press-machine', pompes_inclinees: 'incline-push-up',
+    pompes_declinees: 'decline-push-up', ecarte_poulie: 'cable-fly-high-to-low',
+    pec_deck: 'pec-deck', lat_poulie: 'cable-lateral-raise',
+    lat_elastique: 'band-lateral-raise', face_pull: 'face-pulls',
+    pec_deck_inverse: 'reverse-pec-deck', tirage_elastique: 'band-lat-pulldown',
+    rowing_poulie: 'seated-cable-row', pompes_serrees: 'close-grip-bench-press',
+    goblet: 'goblet-squat', rdl_barre: 'romanian-deadlift',
+    rowing_serviette: 'towel-row', curl_serviette: 'towel-wring',
+    presse_cuisses: 'leg-press', nordic: 'nordic-hamstring-curl'
   };
   const NAME_ASSETS = [
     [/développé couché|bench press/, 'bench-press'],
+    [/développé couché.*haltère|floor press/, 'dumbbell-floor-press'],
     [/développé incliné|incline press/, 'incline-bench-press'],
     [/développé haltères.*plat|dumbbell chest press/, 'dumbbell-chest-press'],
     [/squat|goblet/, 'squat'], [/presse.*cuisse|leg press/, 'leg-press'],
+    [/soulevé de terre roumain.*barre|barbell romanian deadlift/, 'romanian-deadlift'],
     [/soulevé de terre roumain|romanian deadlift/, 'dumbbell-romanian-deadlift'],
     [/soulevé de terre|deadlift/, 'deadlift'],
     [/marche du fermier|farmer.?s walk|farmer carry/, 'farmers-walk'],
     [/marche valise|suitcase carry/, 'suitcase-carry'],
     [/rowing.*haltère|dumbbell row/, 'dumbbell-row'],
     [/rowing|tirage horizontal|seated row/, 'seated-cable-row'],
+    [/tirage vertical élastique|band lat pulldown/, 'band-lat-pulldown'],
     [/tirage vertical|lat pulldown/, 'lat-pulldown'],
     [/traction|pull up/, 'pull-up'], [/curl marteau|hammer curl/, 'hammer-curls'],
     [/curl.*barre|barbell curl/, 'barbell-curl'],
     [/curl.*poulie|cable curl/, 'cable-curl'],
+    [/curl inversé|reverse curl/, 'reverse-curl'],
     [/élévation latérale|lateral raise/, 'lateral-raises'],
+    [/développé militaire.*machine|shoulder press machine/, 'shoulder-press-machine'],
     [/développé militaire|overhead press/, 'overhead-press'],
     [/écarté.*poulie|cable crossover/, 'cable-fly-high-to-low'],
     [/écarté.*haltère|dumbbell fly/, 'dumbbell-fly'],
     [/face pull/, 'face-pulls'], [/hip thrust|pont fessier/, 'glute-bridge'],
     [/leg curl|ischio.*machine/, 'leg-curl'], [/leg extension|extension.*genou/, 'leg-extension'],
     [/mollet|calf raise/, 'calf-raises'], [/crunch.*poulie|cable crunch/, 'cable-crunch'],
-    [/crunch|abdominal/, 'crunches'], [/pompe|push up/, 'push-up'],
+    [/crunch|abdominal/, 'crunches'], [/pompe inclinée|incline push up/, 'incline-push-up'],
+    [/pompe déclinée|decline push up/, 'decline-push-up'],
+    [/pompe|push up/, 'push-up'],
     [/planche|gainage/, 'plank']
   ];
 
@@ -190,7 +213,10 @@
   FM.animationExercice = function (ex, compact) {
     if (!ex) return null;
     const motion = motionFor(ex);
-    // L'animation 2D historique reste prioritaire : elle conserve son dessin et son geste.
+    // Les paires d'illustrations 2D CC0 sont utilisées dès qu'un geste est reconnu.
+    const asset = assetFor(ex);
+    if (asset) return fallbackViewer(ex, !!compact, motion, asset);
+    // Conserver l'animation 2D historique pour les mouvements non encore associés.
     if (typeof legacy === 'function') {
       const existing = legacy.call(FM, ex, !!compact);
       if (existing) {
@@ -207,7 +233,7 @@
         return host;
       }
     }
-    return fallbackViewer(ex, !!compact, motion, assetFor(ex));
+    return fallbackViewer(ex, !!compact, motion, '');
   };
 
   FM.exercice2D = {
