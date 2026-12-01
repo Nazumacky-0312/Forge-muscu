@@ -59,7 +59,7 @@ def pose(bones, time, exercise, k, squat_pose=None):
             hand_rotation = k.axis_x(-math.pi / 2)
             _hands(
                 bones, result, k,
-                [(.33, .96, .04), (-.33, .96, .04)],
+                [(.33, .96 + .045 * amount, .04), (-.33, .96 + .045 * amount, .04)],
                 hand_rotation,
             )
         return result
@@ -110,7 +110,8 @@ def pose(bones, time, exercise, k, squat_pose=None):
 def equipment_pose(bones, time, exercise, k, squat_pose=None):
     result = pose(bones, time, exercise, k, squat_pose)
     if exercise == "forge-shrug-barbell":
-        return {"barbell": {"translation": (0, .96, .04), "rotation": k.IDENTITY}}
+        amount = (1 - math.cos(2 * math.pi * time / 4)) / 2
+        return {"barbell": {"translation": (0, .96 + .045 * amount, .04), "rotation": k.IDENTITY}}
     if exercise == "forge-shrug-band":
         world, rotations = k.forward(bones, result)
         left = k.add(world[14], k.rotate(PALM["left"], rotations[14]))
