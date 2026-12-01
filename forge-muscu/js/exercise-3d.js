@@ -77,8 +77,19 @@
     roulette: 'ab-wheel-rollout',
     planche: 'forearm-plank',
     dead_bug: 'dead-bug',
-    pallof: 'band-pallof-press'
+    pallof: 'band-pallof-press',
+    shrug_halteres: 'forge-shrug-dumbbell',
+    shrug_barre: 'forge-shrug-barbell',
+    shrug_elastique: 'forge-shrug-band',
+    ytw_sol: 'forge-prone-ytw',
+    farmer: 'forge-farmer-carry',
+    serviette: 'forge-towel-wring',
+    suitcase: 'forge-suitcase-carry'
   };
+  const LOCAL_MODELS = new Set([
+    'forge-shrug-dumbbell', 'forge-shrug-barbell', 'forge-shrug-band',
+    'forge-prone-ytw', 'forge-farmer-carry', 'forge-towel-wring', 'forge-suitcase-carry'
+  ]);
   // Pour ces cas, l'animation montre le geste proche mais pas exactement
   // le matériel ou la variante enregistrée. L'interface le signale explicitement.
   const ID_VARIANTS = {
@@ -262,11 +273,14 @@
           floor.rotation.x = -Math.PI / 2; floor.position.y = -.012; floor.receiveShadow = true; scene.add(floor);
         }
         const loader = new libs.GLTFLoader();
-        const gltf = await loader.loadAsync(BASE + 'exercises/' + slug + '.glb');
+        const modelUrl = LOCAL_MODELS.has(slug) ? './assets/exercises/' + slug + '.glb' : BASE + 'exercises/' + slug + '.glb';
+        const gltf = await loader.loadAsync(modelUrl);
         if (disposed) return;
         model = gltf.scene;
         const clip = gltf.animations.find(a => a.name === 'rep') || gltf.animations[0];
         if (!clip || clip.duration <= 0) throw new Error('Animation absente dans ce modèle.');
+        stage.dataset.animation = clip.name || 'rep';
+        stage.dataset.duration = String(clip.duration);
         const bounds = new THREE.Box3().setFromObject(model);
         const size = bounds.getSize(new THREE.Vector3()), center = bounds.getCenter(new THREE.Vector3());
         const scale = 1.72 / Math.max(size.x, size.y, size.z, .01);

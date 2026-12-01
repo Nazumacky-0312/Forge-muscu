@@ -1,5 +1,5 @@
 /* Hors ligne. Change VERSION après toute modification d'un fichier. */
-const VERSION = 'forge-muscu-v49';
+const VERSION = 'forge-muscu-v50';
 const FICHIERS = [
   "./","index.html","manifest.webmanifest","css/styles.css","css/liftoff.css","css/coach.css","css/navigation.css","css/premium.css","css/start-ranks.css","css/body-forge-avatar-3d.css","css/progress-photos.css","css/progression-hub.css","css/recovery.css","css/bar-calculator.css","css/nutrition-favorites.css","css/workout-structures.css","css/exercise-library.css","css/exercise-3d.css",
   "js/data.js","js/program.js","js/progression.js","js/store.js","js/timer.js","js/ui.js","js/charts.js",
@@ -20,6 +20,8 @@ const FICHIERS = [
   "images/exercises/lateral-raises/start.webp","images/exercises/lateral-raises/end.webp",
   "images/exercises/barbell-curl/start.webp","images/exercises/barbell-curl/end.webp",
   "images/exercises/cable-crunch/start.webp","images/exercises/cable-crunch/end.webp",
+  "assets/exercises/forge-shrug-dumbbell.glb","assets/exercises/forge-shrug-barbell.glb","assets/exercises/forge-shrug-band.glb",
+  "assets/exercises/forge-prone-ytw.glb","assets/exercises/forge-farmer-carry.glb","assets/exercises/forge-towel-wring.glb","assets/exercises/forge-suitcase-carry.glb",
   "images/exercises/crunches/start.webp","images/exercises/crunches/end.webp",
   "images/exercises/push-up/start.webp","images/exercises/push-up/end.webp",
   "images/exercises/cable-curl/start.webp","images/exercises/cable-curl/end.webp",
