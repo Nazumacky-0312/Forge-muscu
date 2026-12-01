@@ -44,8 +44,13 @@ if (!viewerSource.includes('document.visibilityState') || !viewerSource.includes
       const coverage = await page.evaluate(() => {
         const exercises = window.FM.EXERCICES || [];
         const mapped = exercises.filter(item => window.FM.exercice3D.has(item));
-        return { total: exercises.length, mapped: mapped.length, variants: mapped.filter(item => window.FM.exercice3D.isVariant(item)).length };
+        const missing = exercises.filter(item => !window.FM.exercice3D.has(item)).map(item => ({
+          id: item.id, name: item.nom, muscles: [...(item.muscles || []), ...(item.secondaires || [])],
+          equipment: (item.equip || []).flat()
+        }));
+        return { total: exercises.length, mapped: mapped.length, variants: mapped.filter(item => window.FM.exercice3D.isVariant(item)).length, missing };
       });
+      console.log('Inventaire de couverture 3D ' + viewport.name + ' : ' + JSON.stringify(coverage));
       if (coverage.mapped < 60) throw new Error('Couverture 3D insuffisante : ' + coverage.mapped + '/' + coverage.total + ' exercices associés (objectif : 60).');
       if (coverage.variants < 28) throw new Error('Les variantes 3D ne sont pas toutes signalées : ' + coverage.variants);
       const libraryPreview = page.locator('.forge-library-row .forge-exercise-3d-compact').first();
