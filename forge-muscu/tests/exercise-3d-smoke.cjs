@@ -51,11 +51,35 @@ if (!viewerSource.includes('document.visibilityState') || !viewerSource.includes
         return { total: exercises.length, mapped: mapped.length, variants: mapped.filter(item => window.FM.exercice3D.isVariant(item)).length, missing };
       });
       console.log('Inventaire de couverture 3D ' + viewport.name + ' : ' + JSON.stringify(coverage));
-      if (coverage.mapped < 65) throw new Error('Couverture 3D insuffisante : ' + coverage.mapped + '/' + coverage.total + ' exercices associés (objectif : 65).');
+      if (coverage.mapped < 72) throw new Error('Couverture 3D incomplète : ' + coverage.mapped + '/' + coverage.total + ' exercices associés (objectif : 72).');
       if (coverage.variants < 33) throw new Error('Les variantes 3D ne sont pas toutes signalées : ' + coverage.variants);
+      if (coverage.missing.length) throw new Error('Des exercices restent sans animation 3D : ' + JSON.stringify(coverage.missing));
       const newlyMapped = ['dips', 'rowing_serviette', 'curl_serviette', 'presse_cuisses', 'nordic'];
       const newlyMappedStatus = await page.evaluate(ids => Object.fromEntries(ids.map(id => [id, window.FM.exercice3D.has(window.FM.EX[id])])), newlyMapped);
       if (Object.values(newlyMappedStatus).some(mapped => !mapped)) throw new Error('Une des cinq nouvelles variantes 3D n’est pas résolue : ' + JSON.stringify(newlyMappedStatus));
+      const customIds = ['shrug_halteres', 'shrug_barre', 'shrug_elastique', 'ytw_sol', 'farmer', 'serviette', 'suitcase'];
+      const customResolved = await page.evaluate(ids => ids.map(id => ({ id, slug: window.FM.exercice3D.resolve(window.FM.EX[id]) })), customIds);
+      if (customResolved.some(item => !item.slug || !item.slug.startsWith('forge-'))) throw new Error('Un mouvement 3D original Forge n’est pas associé : ' + JSON.stringify(customResolved));
+      for (const item of customResolved) {
+        const selector = '#forge-custom-' + item.id;
+        await page.evaluate(({ id, selector }) => {
+          const viewer = window.FM.exercice3D.createViewer(window.FM.EX[id]);
+          if (!viewer) throw new Error('Lecteur 3D absent pour ' + id);
+          viewer.id = selector.slice(1);
+          document.body.append(viewer);
+        }, { id: item.id, selector });
+        const customViewer = page.locator(selector);
+        await customViewer.scrollIntoViewIfNeeded();
+        await page.waitForFunction(sel => {
+          const stage = document.querySelector(sel + ' .forge-exercise-3d-stage');
+          return !!stage?.querySelector('canvas') || !!stage?.querySelector('.forge-exercise-3d-error');
+        }, selector, { timeout: 45000 });
+        const customCanvas = customViewer.locator('canvas');
+        if (await customCanvas.count() !== 1) throw new Error('Le modèle 3D original ne se charge pas : ' + item.id + ' sur ' + viewport.name);
+        const duration = Number(await customViewer.locator('.forge-exercise-3d-stage').getAttribute('data-duration'));
+        if (!(duration > 0)) throw new Error('Le modèle ne contient pas de clip animé : ' + item.id);
+        await customViewer.evaluate(element => element.remove());
+      }
       const libraryPreview = page.locator('.forge-library-row .forge-exercise-3d-compact').first();
       await libraryPreview.waitFor();
       await libraryPreview.scrollIntoViewIfNeeded();
