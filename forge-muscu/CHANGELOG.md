@@ -1,3 +1,11 @@
+## 1er décembre 2026 — Retour aux animations 2D
+
+- Retrait du lecteur de démonstration 3D des fiches et de la bibliothèque.
+- Restauration prioritaire des animations 2D historiques ; ajout d'une couche commune pour compléter les exercices sans animation dédiée.
+- Animation des deux phases d'illustrations CC0, avec un personnage vectoriel animé en solution de repli.
+- Commandes lecture/pause et recommencer sur les fiches ; vignettes compactes dans la bibliothèque.
+- Cache PWA v51 et tests Playwright mobile/ordinateur pour toute la bibliothèque.
+
 ## 29 novembre 2026 — Attribution musculaire du Body Forge
 
 - Les rangs de l'avatar utilisent maintenant les muscles principaux déclarés pour chaque exercice, plutôt que des mots-clés dans le nom.

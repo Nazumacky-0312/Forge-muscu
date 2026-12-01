@@ -367,8 +367,15 @@ const mime = {
           images.forEach(image => { image.loading = 'eager'; });
         });
         await page.waitForFunction(() => {
-          const images = [...document.querySelectorAll('.forge-program-exercise-thumb img')];
-          return images.length === 36 && images.every(image => image.complete && image.naturalWidth > 0);
+          const thumbs = [...document.querySelectorAll('.forge-program-exercise-thumb')];
+          return thumbs.length > 0 && thumbs.every(thumb => {
+            const stage = thumb.querySelector('.forge-exercise-2d-stage');
+            if (!stage) return false;
+            const images = [...stage.querySelectorAll('img')];
+            const loadedFrames = images.length >= 2 && images.every(image => image.complete && image.naturalWidth > 0);
+            const vectorOrLegacy = !!stage.querySelector('svg') || (thumb.classList.contains('forge-exercise-2d-legacy') && stage.children.length > 0);
+            return loadedFrames || vectorOrLegacy;
+          });
         }, null, { timeout: 20000 });
 
         /* Le profil et le mode local restent accessibles hors ligne, même avec le cloud configuré. */

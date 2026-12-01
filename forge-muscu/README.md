@@ -69,9 +69,10 @@ Le stockage photo privé est créé, mais l'interface d'envoi des photos n'est p
 
 Les rangs Forge et les XP sont des indicateurs personnels, pas des classements officiels Liftoff ni des normes de force. Le bodygraph ne mesure pas la masse musculaire. La nutrition est saisie manuellement et les valeurs Open Food Facts doivent être vérifiées. Les classements mondiaux, amis, widgets natifs et Apple Watch nécessitent une infrastructure ou des API externes et ne sont pas simulés.
 
-## Démonstrations 3D des exercices
+## Animations 2D des exercices
 
-Les fiches compatibles proposent un personnage 3D animé, avec lecture/pause, vitesse, redémarrage, rotation et zoom. Les modèles sont chargés individuellement depuis le catalogue Kimorel (100 mouvements, licence CC0 1.0, révision visuelle/clinique non revendiquée) ; le lecteur conserve les illustrations classiques en solution de repli. Les modèles déjà consultés sont mis en cache à la demande pour un usage hors ligne ultérieur.
+Les fiches et la bibliothèque utilisent une démonstration 2D cohérente : les illustrations CC0 affichent les phases de départ et d'arrivée en boucle, avec une animation vectorielle de secours pour les mouvements sans paire d'images dédiée. Les anciennes illustrations 2D sont conservées lorsqu'elles existent. Le rendu fonctionne sans WebGL et les images consultées sont mises en cache pour un usage hors ligne ultérieur.
+
 
 ## Illustrations des exercices
 

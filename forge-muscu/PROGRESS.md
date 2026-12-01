@@ -1,3 +1,10 @@
+## 1er décembre 2026 — Reprise du chantier en 2D
+
+- [x] Branche dédiée créée pour remplacer l'expérience 3D par une expérience 2D cohérente.
+- [x] Module 2D commun ajouté : animations historiques conservées, paires d'illustrations CC0 animées et solution vectorielle pour les mouvements sans image dédiée.
+- [x] Lecteur 3D retiré de l'interface et du cache PWA ; cache incrémenté à v51.
+- [x] Test de couverture 2D ajouté pour mobile et ordinateur ; validation CI et déploiement encore en attente.
+
 # Forge Muscu — suivi de la refonte
 
 Dernière mise à jour : 27 novembre 2026 — contrôle après CI
