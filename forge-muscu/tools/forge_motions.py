@@ -32,11 +32,11 @@ def _hands(bones, result, k, targets, rotation, poles=None):
 
 def _walking_pose(bones, phase, result, k):
     bob = .018 * (1 - math.cos(2 * phase)) / 2
-    result[1] = ((0, .98 + bob, 0), k.axis_z(.012 * math.sin(phase)))
+    result[1] = ((0, .95 + bob, 0), k.axis_z(.012 * math.sin(phase)))
     for leg, sign, offset in ((6, 1, 0), (9, -1, math.pi)):
         step = phase + offset
-        stride = .16 * math.sin(step)
-        lift = .065 * max(0, math.sin(step))
+        stride = .10 * math.sin(step)
+        lift = .045 * max(0, math.sin(step))
         target = (sign * .145, .10 + lift, .035 + stride)
         k.limb(bones, result, leg, target, (0, 0, 1 if math.cos(step) >= 0 else -1))
 
@@ -68,7 +68,7 @@ def pose(bones, time, exercise, k, squat_pose=None):
         _walking_pose(bones, phase, result, k)
         if exercise == "forge-suitcase-carry":
             # A single load on the right is counterbalanced by a small leftward trunk lean.
-            result[1] = ((.018, .98 + .018 * (1 - math.cos(2 * phase)) / 2, 0),
+            result[1] = ((.018, .95 + .018 * (1 - math.cos(2 * phase)) / 2, 0),
                          k.axis_z(-.045))
         k.hanging_arms(bones, result)
         return result
