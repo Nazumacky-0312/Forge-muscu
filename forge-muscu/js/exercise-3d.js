@@ -109,7 +109,12 @@
     pompes_serrees: { slug: 'push-up', note: 'Animation de pompe classique ; le placement serré des mains n’est pas reproduit.' },
     goblet: { slug: 'bodyweight-squat', note: 'Mouvement de squat illustré sans haltère tenu contre la poitrine.' },
     rdl_barre: { slug: 'dumbbell-romanian-deadlift', note: 'Même charnière de hanche, illustrée avec haltères plutôt qu’avec barre.' },
-    leg_curl: { slug: 'prone-hamstring-curl', note: 'Même flexion de genou, illustrée au sol ; la machine n’est pas reproduite.' }
+    leg_curl: { slug: 'prone-hamstring-curl', note: 'Même flexion de genou, illustrée au sol ; la machine n’est pas reproduite.' },
+    dips: { slug: 'bench-dip', note: 'Poussée triceps illustrée en dips sur banc ; les barres parallèles et la position des jambes diffèrent.' },
+    rowing_serviette: { slug: 'band-row', note: 'Tirage horizontal illustré avec élastique ; la serviette et la contraction isométrique ne sont pas reproduites.' },
+    curl_serviette: { slug: 'dumbbell-biceps-curl', note: 'Flexion du coude illustrée avec haltères ; la serviette et le maintien isométrique ne sont pas reproduits.' },
+    presse_cuisses: { slug: 'bodyweight-squat', note: 'Extension des genoux et des hanches illustrée en squat ; la presse guidée et son amplitude ne sont pas reproduites.' },
+    nordic: { slug: 'prone-hamstring-curl', note: 'Flexion des genoux illustrée au sol ; l’inclinaison du corps et la phase excentrique du Nordic curl ne sont pas reproduites.' }
   };
 
   const ALL = [

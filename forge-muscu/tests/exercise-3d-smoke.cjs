@@ -51,8 +51,11 @@ if (!viewerSource.includes('document.visibilityState') || !viewerSource.includes
         return { total: exercises.length, mapped: mapped.length, variants: mapped.filter(item => window.FM.exercice3D.isVariant(item)).length, missing };
       });
       console.log('Inventaire de couverture 3D ' + viewport.name + ' : ' + JSON.stringify(coverage));
-      if (coverage.mapped < 60) throw new Error('Couverture 3D insuffisante : ' + coverage.mapped + '/' + coverage.total + ' exercices associés (objectif : 60).');
-      if (coverage.variants < 28) throw new Error('Les variantes 3D ne sont pas toutes signalées : ' + coverage.variants);
+      if (coverage.mapped < 65) throw new Error('Couverture 3D insuffisante : ' + coverage.mapped + '/' + coverage.total + ' exercices associés (objectif : 65).');
+      if (coverage.variants < 33) throw new Error('Les variantes 3D ne sont pas toutes signalées : ' + coverage.variants);
+      const newlyMapped = ['dips', 'rowing_serviette', 'curl_serviette', 'presse_cuisses', 'nordic'];
+      const newlyMappedStatus = await page.evaluate(ids => Object.fromEntries(ids.map(id => [id, window.FM.exercice3D.has(window.FM.EX[id])])), newlyMapped);
+      if (Object.values(newlyMappedStatus).some(mapped => !mapped)) throw new Error('Une des cinq nouvelles variantes 3D n’est pas résolue : ' + JSON.stringify(newlyMappedStatus));
       const libraryPreview = page.locator('.forge-library-row .forge-exercise-3d-compact').first();
       await libraryPreview.waitFor();
       await libraryPreview.scrollIntoViewIfNeeded();
@@ -73,6 +76,11 @@ if (!viewerSource.includes('document.visibilityState') || !viewerSource.includes
         };
       });
       if (!notes.variant || !notes.exact) throw new Error('Les notes de variante 3D ne distinguent pas correctement les mouvements exacts et approchants.');
+      const newVariantNotes = await page.evaluate(ids => ids.every(id => {
+        const viewer = window.FM.exercice3D.createViewer(window.FM.EX[id]);
+        return !!viewer.querySelector('.forge-exercise-3d-variant-note');
+      }), ['dips', 'rowing_serviette', 'curl_serviette', 'presse_cuisses', 'nordic']);
+      if (!newVariantNotes) throw new Error('Une nouvelle variante ne signale pas explicitement ses différences biomécaniques.');
       const info = await page.evaluate(() => {
         const ex = window.FM.EXERCICES.find(item => window.FM.exercice3D.has(item));
         if (!ex) return null;
