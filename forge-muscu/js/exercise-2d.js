@@ -163,6 +163,30 @@
     return root;
   }
 
+  function addControls(root, stage) {
+    const controls = document.createElement('div');
+    controls.className = 'forge-exercise-2d-controls';
+    const play = document.createElement('button');
+    play.type = 'button'; play.className = 'btn primaire petit'; play.textContent = 'Pause';
+    play.setAttribute('aria-label', 'Mettre en pause l’animation 2D');
+    play.addEventListener('click', () => {
+      const paused = root.classList.toggle('is-paused');
+      play.textContent = paused ? 'Lire' : 'Pause';
+      play.setAttribute('aria-label', paused ? 'Lire l’animation 2D' : 'Mettre en pause l’animation 2D');
+    });
+    const restart = document.createElement('button');
+    restart.type = 'button'; restart.className = 'btn petit'; restart.textContent = 'Recommencer';
+    restart.addEventListener('click', () => {
+      root.classList.remove('is-paused');
+      stage.classList.remove('restart');
+      void stage.offsetWidth;
+      stage.classList.add('restart');
+      play.textContent = 'Pause';
+    });
+    controls.append(play, restart);
+    root.append(controls);
+  }
+
   FM.animationExercice = function (ex, compact) {
     if (!ex) return null;
     const motion = motionFor(ex);
@@ -175,7 +199,11 @@
         host.dataset.exerciseId = ex.id || '';
         host.dataset.motion = motion;
         host.dataset.animation = '2d';
-        host.append(existing);
+        const stage = document.createElement('div');
+        stage.className = 'forge-exercise-2d-stage forge-exercise-2d-legacy-stage';
+        stage.append(existing);
+        host.append(stage);
+        if (!compact) addControls(host, stage);
         return host;
       }
     }
