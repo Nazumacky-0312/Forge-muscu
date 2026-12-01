@@ -202,9 +202,11 @@
     restart.type = 'button'; restart.className = 'btn petit'; restart.textContent = 'Recommencer';
     restart.addEventListener('click', () => {
       root.classList.remove('is-paused');
-      stage.classList.remove('restart');
-      void stage.offsetWidth;
-      stage.classList.add('restart');
+      stage.querySelectorAll('*').forEach(element => {
+        element.style.animation = 'none';
+        void element.offsetWidth;
+        element.style.animation = '';
+      });
       play.textContent = 'Pause';
     });
     controls.append(play, restart);
