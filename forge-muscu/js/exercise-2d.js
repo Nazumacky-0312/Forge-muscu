@@ -9,7 +9,7 @@
 
   const ID_ASSETS = {
     dc_barre: 'bench-press', dc_halteres: 'dumbbell-floor-press',
-    de_halteres: 'dumbbell-shoulder-press', lat_halteres: 'lateral-raises', fente_bulgare: 'bulgarian-split-squat',
+    de_halteres: 'dumbbell-shoulder-press', lat_halteres: 'lateral-raises', fente_bulgare: 'bulgarian-split-squat', releve_suspendu: 'hanging-knee-raise',
     di_barre: 'incline-bench-press', di_halteres: 'incline-dumbbell-press',
     squat_pdc: 'squat', goblet: 'squat', presse_cuisses: 'leg-press',
     rdl_barre: 'deadlift', farmer: 'farmers-walk', suitcase: 'suitcase-carry',
