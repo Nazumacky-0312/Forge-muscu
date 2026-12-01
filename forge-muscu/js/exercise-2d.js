@@ -14,7 +14,7 @@
     rdl_barre: 'deadlift', farmer: 'farmers-walk', suitcase: 'suitcase-carry',
     rowing_barre: 'bent-over-row', rowing_haltere: 'dumbbell-row',
     tirage_vertical: 'lat-pulldown', pull_up: 'pull-up',
-    curl_barre: 'barbell-curl', curl_halteres: 'cable-curl',
+    curl_barre: 'barbell-curl', curl_halteres: 'alternating-dumbbell-curl',
     curl_marteau: 'hammer-curls', triceps_poulie: 'tricep-pushdowns',
     presse_epaules: 'shoulder-press-machine', presse_halteres: 'dumbbell-shoulder-press',
     elevation_laterale: 'lateral-raises', oiseau: 'reverse-pec-deck',
@@ -23,10 +23,10 @@
     crunch: 'crunches', crunch_poulie: 'cable-crunch',
     dips: 'dips', pompes: 'push-up', planche: 'plank',
     deadlift: 'deadlift', roulette: 'ab-wheel-rollout',
-    ext_poignets: 'dumbbell-reverse-wrist-curl', suspension: 'dead-hang',
+    curl_poignets: 'wrist-curl', ext_poignets: 'dumbbell-reverse-wrist-curl', suspension: 'dead-hang',
     mollets_assis: 'seated-calf-raise', releve_sol: 'leg-raises',
     shrug_halteres: 'dumbbell-shrug', shrug_barre: 'shrugs', shrug_elastique: 'cable-shrug',
-    ytw_sol: 'reverse-snow-angels', serviette: 'towel-wring',
+    ytw_sol: 'prone-y-raise', serviette: 'towel-wring',
     curl_marteau: 'hammer-curls', marteau_poulie: 'rope-hammer-curl',
     marteau_elastique: 'band-bicep-curl', curl_inverse: 'reverse-curl',
     crunch_poulie: 'cable-crunch', woodchop: 'cable-woodchopper',
@@ -35,7 +35,7 @@
     pec_deck: 'pec-deck', lat_poulie: 'cable-lateral-raise',
     lat_elastique: 'band-lateral-raise', face_pull: 'face-pulls',
     pec_deck_inverse: 'reverse-pec-deck', tirage_elastique: 'band-lat-pulldown',
-    rowing_poulie: 'seated-cable-row', pompes_serrees: 'close-grip-bench-press',
+    rowing_poulie: 'seated-cable-row', pompes_serrees: 'diamond-push-up',
     goblet: 'goblet-squat', rdl_barre: 'romanian-deadlift',
     rowing_serviette: 'towel-row', curl_serviette: 'towel-wring',
     presse_cuisses: 'leg-press', nordic: 'nordic-hamstring-curl'
@@ -74,7 +74,7 @@
   ];
 
   function assetFor(ex) {
-    if (ex.id === 'planche' || ex.id === 'suspension') return '';
+    if (['planche', 'suspension', 'curl_serviette', 'shrug_elastique'].includes(ex.id)) return '';
     if (ID_ASSETS[ex.id]) return ID_ASSETS[ex.id];
     const name = normalize(ex.nom || ex.name);
     for (const [pattern, slug] of NAME_ASSETS) if (pattern.test(name)) return slug;
