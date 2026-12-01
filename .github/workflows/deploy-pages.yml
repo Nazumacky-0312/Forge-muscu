@@ -42,6 +42,22 @@ jobs:
           test -f public/js/view-liftoff.js
           test -f public/css/liftoff.css
 
+      - name: Checkout pinned Kimorel 3D authoring source
+        run: |
+          KIMOREL_COMMIT=f12c017a2570602dcb6024ed7ddc089cd41a6d5c
+          git init /tmp/kimorel
+          git -C /tmp/kimorel remote add origin https://github.com/alcazardaas/kimorel.git
+          git -C /tmp/kimorel config core.sparseCheckout true
+          printf "pipeline/character/\\npackages/schemas/src/\\n" > /tmp/kimorel/.git/info/sparse-checkout
+          git -C /tmp/kimorel fetch --depth=1 --filter=blob:none origin "$KIMOREL_COMMIT"
+          git -C /tmp/kimorel checkout --detach FETCH_HEAD
+
+      - name: Generate original 3D character animations for uncovered exercises
+        run: |
+          python3 forge-muscu/tools/generate-kimorel-extensions.py /tmp/kimorel public/assets/exercises forge-muscu/tools/forge_motions.py
+          mkdir -p public/credits
+          cp forge-muscu/credits/kimorel-custom-3d-CC0.txt public/credits/kimorel-custom-3d-CC0.txt
+
       - name: Bundle all CC0 3D exercise illustrations
         run: |
           SOURCE_COMMIT=2786aefa4b36a08faeca8114e0d1eb0af3ef6732
@@ -122,6 +138,9 @@ jobs:
           mkdir -p public/images/exercises public/credits
           cp -a "${SOURCE_DIR}/images/." public/images/exercises/
           cp "${SOURCE_DIR}/LICENSE" public/credits/exercise-illustrations-CC0.txt
+          # La racine de l'aperçu PR reste la production actuelle : générer ses assets si elle les référence.
+          python3 forge-muscu/tools/generate-kimorel-extensions.py /tmp/kimorel public/assets/exercises forge-muscu/tools/forge_motions.py
+          cp forge-muscu/credits/kimorel-custom-3d-CC0.txt public/credits/kimorel-custom-3d-CC0.txt
           cp -a /tmp/forge-preview public/preview
           test -f public/index.html
           test -f public/preview/index.html
