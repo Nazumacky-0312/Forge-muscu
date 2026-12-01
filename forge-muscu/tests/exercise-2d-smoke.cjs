@@ -32,12 +32,15 @@ const port = 4192;
       await page.evaluate(() => window.FM.app.aller('#/exercices'));
       const coverage = await page.evaluate(() => {
         const exercises = window.FM.EXERCICES || [];
-        const missing = [];
+        const missing = [], sources = {}, vectorFallbacks = [];
         for (const ex of exercises) {
           const visual = window.FM.animationExercice(ex, true);
           if (!visual || !visual.classList.contains('forge-exercise-2d') || !visual.dataset.animation) missing.push({ id: ex.id, name: ex.nom });
+          const source = visual?.dataset.source || (visual?.classList.contains('forge-exercise-2d-legacy') ? 'legacy-2d' : 'unknown');
+          sources[source] = (sources[source] || 0) + 1;
+          if (source === 'vector-fallback') vectorFallbacks.push({ id: ex.id, name: ex.nom });
         }
-        return { total: exercises.length, covered: exercises.length - missing.length, missing };
+        return { total: exercises.length, covered: exercises.length - missing.length, missing, sources, vectorFallbacks };
       });
       console.log('Couverture 2D ' + viewport.name + ' : ' + JSON.stringify(coverage));
       if (!coverage.total || coverage.covered !== coverage.total) throw new Error('Animations 2D incomplètes : ' + coverage.covered + '/' + coverage.total + ' ; manquants : ' + JSON.stringify(coverage.missing));
