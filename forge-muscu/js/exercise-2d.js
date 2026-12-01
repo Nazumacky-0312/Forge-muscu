@@ -71,7 +71,6 @@
     [/crunch|abdominal/, 'crunches'], [/pompe inclinée|incline push up/, 'incline-push-up'],
     [/pompe déclinée|decline push up/, 'decline-push-up'],
     [/pompe|push up/, 'push-up'],
-    [/planche|gainage/, 'plank']
   ];
 
   function assetFor(ex) {
