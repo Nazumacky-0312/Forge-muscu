@@ -24,7 +24,7 @@
     dips: 'dips', pompes: 'push-up', planche: 'plank',
     deadlift: 'deadlift', roulette: 'ab-wheel-rollout',
     ext_poignets: 'dumbbell-reverse-wrist-curl', suspension: 'dead-hang',
-    mollets_assis: 'seated-calf-raise', releve_sol: 'straight-leg-raise',
+    mollets_assis: 'seated-calf-raise', releve_sol: 'leg-raises',
     shrug_halteres: 'dumbbell-shrug', shrug_barre: 'shrugs', shrug_elastique: 'cable-shrug',
     ytw_sol: 'reverse-snow-angels', serviette: 'towel-wring',
     curl_marteau: 'hammer-curls', marteau_poulie: 'rope-hammer-curl',
@@ -74,6 +74,7 @@
   ];
 
   function assetFor(ex) {
+    if (ex.id === 'planche' || ex.id === 'suspension') return '';
     if (ID_ASSETS[ex.id]) return ID_ASSETS[ex.id];
     const name = normalize(ex.nom || ex.name);
     for (const [pattern, slug] of NAME_ASSETS) if (pattern.test(name)) return slug;
@@ -90,7 +91,7 @@
     if (/elevation|raise|oiseau|lateral|ytw/.test(name)) return 'raise';
     if (/rowing|tirage|traction|face pull/.test(name)) return 'pull';
     if (/developpe|presse|pompe|push|dip|extension triceps/.test(name)) return 'push';
-    if (/planche|gainage|plank|dead bug|bird dog/.test(name)) return 'hold';
+    if (/planche|gainage|plank|dead bug|bird dog|suspension|dead hang/.test(name)) return 'hold';
     if (/rotation|woodchop|torsion|serviette/.test(name)) return 'rotate';
     if (/mollet|calf/.test(name)) return 'calf';
     return 'flow';
