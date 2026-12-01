@@ -72,7 +72,7 @@ if (!viewerSource.includes('document.visibilityState') || !viewerSource.includes
         await customViewer.scrollIntoViewIfNeeded();
         await page.waitForFunction(sel => {
           const stage = document.querySelector(sel + ' .forge-exercise-3d-stage');
-          return !!stage?.querySelector('canvas') || !!stage?.querySelector('.forge-exercise-3d-error');
+          return Number(stage?.dataset.duration) > 0 || !!stage?.querySelector('.forge-exercise-3d-error');
         }, selector, { timeout: 45000 });
         const customCanvas = customViewer.locator('canvas');
         if (await customCanvas.count() !== 1) throw new Error('Le modèle 3D original ne se charge pas : ' + item.id + ' sur ' + viewport.name);
