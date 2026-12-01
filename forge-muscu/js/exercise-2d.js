@@ -108,7 +108,7 @@
     svg.innerHTML = `
       <defs>
         <linearGradient id="${prefix}-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1b2931"/><stop offset="1" stop-color="#0e171d"/></linearGradient>
-        <linearGradient id="forge2d-body" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#d8e2e7"/><stop offset="1" stop-color="#82949e"/></linearGradient>
+        <linearGradient id="${prefix}-body" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#d8e2e7"/><stop offset="1" stop-color="#82949e"/></linearGradient>
         <filter id="${prefix}-shadow"><feGaussianBlur stdDeviation="5"/></filter>
       </defs>
       <rect width="360" height="230" rx="18" fill="url(#${prefix}-bg)"/>
@@ -116,7 +116,7 @@
       <path d="M25 199H335" stroke="#51616b" stroke-width="2" opacity=".5"/>
       <g class="forge2d-person">
         <circle cx="180" cy="45" r="18" fill="#e6c6a9"/>
-        <path d="M165 65 Q180 57 195 65 L205 112 Q180 126 155 112Z" fill="url(#forge2d-body)" stroke="#f0f4f6" stroke-width="2"/>
+        <path d="M165 65 Q180 57 195 65 L205 112 Q180 126 155 112Z" fill="url(#${prefix}-body)" stroke="#f0f4f6" stroke-width="2"/>
         <path class="forge2d-arm-left" d="M160 73 Q137 85 127 111" fill="none" stroke="#d8e2e7" stroke-width="13" stroke-linecap="round"/>
         <path class="forge2d-arm-right" d="M200 73 Q223 85 233 111" fill="none" stroke="#d8e2e7" stroke-width="13" stroke-linecap="round"/>
         <path class="forge2d-leg-left" d="M166 111 Q151 145 146 181" fill="none" stroke="#9eafb8" stroke-width="17" stroke-linecap="round"/>
