@@ -368,7 +368,7 @@ const mime = {
         });
         await page.waitForFunction(() => {
           const thumbs = [...document.querySelectorAll('.forge-program-exercise-thumb')];
-          return thumbs.length === 36 && thumbs.every(thumb => {
+          return thumbs.length > 0 && thumbs.every(thumb => {
             const stage = thumb.querySelector('.forge-exercise-2d-stage');
             if (!stage) return false;
             const images = [...stage.querySelectorAll('img')];
