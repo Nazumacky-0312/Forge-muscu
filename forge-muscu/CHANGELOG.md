@@ -1,6 +1,6 @@
 ## 2 décembre 2026 — Fiabilisation des animations 2D et du mode hors ligne
 
-- Le service worker précharge les 68 paires CC0 associées aux correspondances d'exercices (136 images WebP), au lieu de ne précacher qu'un sous-ensemble.
+- Le service worker précharge les 72 paires CC0 associées aux correspondances d'exercices (144 images WebP), au lieu de ne précacher qu'un sous-ensemble.
 - Cache PWA incrémenté à v52.
 - Correction du redémarrage des animations générées : réinitialisation réelle des animations CSS.
 - Commandes lecture/pause avec état accessible `aria-pressed` et libellés explicites.
