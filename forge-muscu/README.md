@@ -6,8 +6,8 @@ Application web progressive (PWA) en français pour Android, Windows et navigate
 
 - Production actuelle : https://nazumacky-0312.github.io/Forge-muscu/
 - Dépôt : https://github.com/Nazumacky-0312/Forge-muscu
-- Branche de travail refonte : `forge-premium-upgrade`
-- PR de travail : https://github.com/Nazumacky-0312/Forge-muscu/pull/2
+- Branche principale publiée : `main`
+- Déploiement continu : GitHub Actions → GitHub Pages
 
 ## Android
 
@@ -39,7 +39,7 @@ Application web progressive (PWA) en français pour Android, Windows et navigate
 - Illustrations d'exercices intégrées sous forme de ressources WebP.
 - Sauvegarde cloud Supabase facultative par lien e-mail, synchronisation manuelle ou automatique opt-in, gestion explicite des conflits et suppression de la sauvegarde cloud.
 
-Les améliorations de cette branche ne sont pas encore déployées sur le site public. Le détail des tests et limites figure dans [PROGRESS.md](PROGRESS.md) et [TESTS.md](TESTS.md).
+La version publiée correspond à la branche `main`. Chaque mise à jour passe par les tests automatisés mobile et ordinateur avant le déploiement GitHub Pages. Le détail du projet figure dans [PROGRESS.md](PROGRESS.md) et [TESTS.md](TESTS.md).
 
 ## Architecture de publication
 
@@ -71,7 +71,7 @@ Les rangs Forge et les XP sont des indicateurs personnels, pas des classements o
 
 ## Animations 2D des exercices
 
-Les fiches et la bibliothèque utilisent une démonstration 2D cohérente : les illustrations CC0 affichent les phases de départ et d'arrivée en boucle, avec une animation vectorielle de secours pour les mouvements sans paire d'images dédiée. Les anciennes illustrations 2D sont conservées lorsqu'elles existent. Le rendu fonctionne sans WebGL et les images consultées sont mises en cache pour un usage hors ligne ultérieur.
+Les fiches et la bibliothèque utilisent une démonstration 2D cohérente : 67 exercices disposent d'une paire d'illustrations CC0 (départ et arrivée) animée en boucle ; 5 conservent leurs animations 2D historiques. Les 134 images des 67 paires sont préchargées par le service worker pour rester disponibles hors ligne après l'installation de la nouvelle version. Le rendu ne dépend pas de WebGL. Les animations proposent lecture, pause et redémarrage, et respectent le réglage système de réduction des mouvements.
 
 
 ## Illustrations des exercices
