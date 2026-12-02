@@ -1,3 +1,13 @@
+## 2 décembre 2026 — Fiabilisation des animations 2D et du mode hors ligne
+
+- Le service worker précharge les 72 paires CC0 associées aux correspondances d'exercices (144 images WebP), au lieu de ne précacher qu'un sous-ensemble.
+- Cache PWA incrémenté à v52.
+- Correction du redémarrage des animations générées : réinitialisation réelle des animations CSS.
+- Commandes lecture/pause avec état accessible `aria-pressed` et libellés explicites.
+- Correction des correspondances du développé couché haltères et du squat au poids du corps ; suppression des clés dupliquées dans le dictionnaire d'alias.
+- Test 2D renforcé : contrôle de chaque paire d'images, absence de solution vectorielle de secours inattendue, validation des correspondances et du cache hors ligne, vérification pause/reprise/redémarrage.
+- PR #30 : validation CI mobile/ordinateur en cours avant fusion et publication.
+
 ## 1er décembre 2026 — Retour aux animations 2D
 
 - Retrait du lecteur de démonstration 3D des fiches et de la bibliothèque.

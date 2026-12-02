@@ -1,17 +1,19 @@
-## 1er décembre 2026 — Reprise du chantier en 2D
+## État courant — 2 décembre 2026
 
-- [x] Branche dédiée créée pour remplacer l'expérience 3D par une expérience 2D cohérente.
-- [x] Module 2D commun ajouté : animations historiques conservées, paires d'illustrations CC0 animées et solution vectorielle pour les mouvements sans image dédiée.
-- [x] Lecteur 3D retiré de l'interface et du cache PWA ; cache incrémenté à v51.
-- [x] Test de couverture 2D ajouté pour mobile et ordinateur ; validation CI et déploiement encore en attente.
+- La branche `main` contient la refonte des démonstrations d'exercices en 2D (PR #29), publiée sur GitHub Pages.
+- Couverture de production vérifiée par CI : 72/72 exercices, dont 67 démonstrations par paires d'illustrations CC0 et 5 animations 2D historiques ; aucune vignette vectorielle générique.
+- PR #30 (`fix/2d-offline-coverage-and-controls`) prépare le précache hors ligne des 72 paires CC0, améliore les commandes d'animation et ajoute des vérifications réelles du chargement des 134 images rendues.
+- La PR #30 n'est pas encore fusionnée ; ne pas annoncer sa publication avant réussite du workflow de production GitHub Pages.
+
+---
 
 # Forge Muscu — suivi de la refonte
 
-Dernière mise à jour : 27 novembre 2026 — contrôle après CI
+Dernière mise à jour : 2 décembre 2026 — état courant ci-dessus
 
 ## État général
 
-Refonte en cours. L'application de production sur `main` n'a pas été modifiée ni redéployée. Les travaux sont isolés dans une PR brouillon.
+La version de production est suivie sur `main` et publiée via GitHub Pages. Les changements non encore validés restent isolés dans leur PR ; l'état exact figure en tête de ce document.
 
 ## Sauvegarde et branches
 

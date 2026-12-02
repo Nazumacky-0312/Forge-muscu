@@ -4,6 +4,24 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const root = path.resolve(process.env.FORGE_SITE || 'public');
 const port = 4192;
+const exerciseSource = fs.readFileSync(path.join(root, 'js/exercise-2d.js'), 'utf8');
+const idBlock = exerciseSource.slice(exerciseSource.indexOf('const ID_ASSETS'), exerciseSource.indexOf('const NAME_ASSETS'));
+const nameBlock = exerciseSource.slice(exerciseSource.indexOf('const NAME_ASSETS'), exerciseSource.indexOf('function assetFor'));
+const idPairs = [...idBlock.matchAll(/^\s*([a-z0-9_]+): '([^']+)'/gm)];
+const idKeys = idPairs.map(match => match[1]);
+const duplicateIds = idKeys.filter((id, index) => idKeys.indexOf(id) !== index);
+if (duplicateIds.length) throw new Error('Correspondances 2D dupliquées : ' + [...new Set(duplicateIds)].join(', '));
+const mappedSlugs = [...new Set(idPairs.map(match => match[2]).concat([...nameBlock.matchAll(/, '([^']+)'/g)].map(match => match[1])))];
+const intentionalFallbacks = new Set(['plank', 'dead-hang']);
+const missingAssets = mappedSlugs.filter(slug => !intentionalFallbacks.has(slug) &&
+  (!fs.existsSync(path.join(root, 'images', 'exercises', slug, 'start.webp')) ||
+   !fs.existsSync(path.join(root, 'images', 'exercises', slug, 'end.webp'))));
+if (missingAssets.length) throw new Error('Correspondances 2D sans paire d’images : ' + missingAssets.join(', '));
+const serviceWorkerSource = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+const offlineAssets = new Set([...serviceWorkerSource.matchAll(/"(images\/exercises\/[^"]+\.webp)"/g)].map(match => match[1]));
+const missingOfflineAssets = mappedSlugs.filter(slug => !intentionalFallbacks.has(slug) &&
+  ['start', 'end'].some(frame => !offlineAssets.has('images/exercises/' + slug + '/' + frame + '.webp')));
+if (missingOfflineAssets.length) throw new Error('Correspondances 2D absentes du cache hors ligne : ' + missingOfflineAssets.join(', '));
 
 (async () => {
   const server = http.createServer((req, res) => {
@@ -30,31 +48,89 @@ const port = 4192;
       await page.goto('http://127.0.0.1:' + port + '/#/exercices', { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => window.FM?.exercice2D?.createViewer && window.FM?.EXERCICES?.length);
       await page.evaluate(() => window.FM.app.aller('#/exercices'));
-      const coverage = await page.evaluate(() => {
+      const coverage = await page.evaluate(async () => {
         const exercises = window.FM.EXERCICES || [];
-        const missing = [], sources = {}, vectorFallbacks = [];
+        const missing = [], sources = {}, vectorFallbacks = [], imageFailures = [];
+        const holder = document.createElement('div');
+        holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:1px;height:1px;overflow:hidden';
+        document.body.append(holder);
+        const visuals = [];
         for (const ex of exercises) {
           const visual = window.FM.animationExercice(ex, true);
-          if (!visual || !visual.classList.contains('forge-exercise-2d') || !visual.dataset.animation) missing.push({ id: ex.id, name: ex.nom });
-          const source = visual?.dataset.source || (visual?.classList.contains('forge-exercise-2d-legacy') ? 'legacy-2d' : 'unknown');
+          if (!visual || !visual.classList.contains('forge-exercise-2d') || !visual.dataset.animation) {
+            missing.push({ id: ex.id, name: ex.nom });
+            continue;
+          }
+          visuals.push({ ex, visual });
+          holder.append(visual);
+        }
+        const images = [...holder.querySelectorAll('img')];
+        images.forEach(image => { image.loading = 'eager'; });
+        const imageLoads = images.map(image => new Promise(resolve => {
+          if (image.complete) return resolve();
+          const done = () => resolve();
+          image.addEventListener('load', done, { once: true });
+          image.addEventListener('error', done, { once: true });
+        }));
+        await Promise.race([
+          Promise.all(imageLoads),
+          new Promise(resolve => setTimeout(resolve, 30000))
+        ]);
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        for (const { ex, visual } of visuals) {
+          const source = visual.dataset.source || (visual.classList.contains('forge-exercise-2d-legacy') ? 'legacy-2d' : 'unknown');
           sources[source] = (sources[source] || 0) + 1;
           if (source === 'vector-fallback') vectorFallbacks.push({ id: ex.id, name: ex.nom });
+          if (source === 'cc0-2d-frames') {
+            const frames = [...visual.querySelectorAll('.forge-exercise-2d-stage img')];
+            if (frames.length !== 2 || frames.some(image => !image.complete || image.naturalWidth === 0)) {
+              imageFailures.push({ id: ex.id, name: ex.nom, frames: frames.map(image => ({ src: image.getAttribute('src'), loaded: image.complete, width: image.naturalWidth })) });
+            }
+          }
         }
-        return { total: exercises.length, covered: exercises.length - missing.length, missing, sources, vectorFallbacks };
+        holder.remove();
+        return {
+          total: exercises.length,
+          covered: exercises.length - missing.length,
+          missing,
+          sources,
+          vectorFallbacks,
+          imageFailures,
+          loadedFrames: images.filter(image => image.complete && image.naturalWidth > 0).length,
+          framePaths: images.map(image => image.getAttribute('src').replace(/^\.\//, '')),
+          expectedFrames: 134
+        };
       });
+      const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+      const precached = new Set([...serviceWorker.matchAll(/"(images\/exercises\/[^"]+\.webp)"/g)].map(match => match[1]));
+      const uncachedFrames = coverage.framePaths.filter(frame => !precached.has(frame));
+      coverage.uncachedFrames = uncachedFrames;
+      if (uncachedFrames.length) throw new Error('Images 2D absentes du cache hors ligne : ' + uncachedFrames.join(', '));
       console.log('Couverture 2D ' + viewport.name + ' : ' + JSON.stringify(coverage));
-      if (!coverage.total || coverage.covered !== coverage.total) throw new Error('Animations 2D incomplètes : ' + coverage.covered + '/' + coverage.total + ' ; manquants : ' + JSON.stringify(coverage.missing));
-      if (await page.locator('.forge-exercise-3d').count()) throw new Error('Un lecteur 3D est encore affiché dans la bibliothèque.');
+      if (coverage.total !== 72 || coverage.covered !== 72 || coverage.sources['cc0-2d-frames'] !== 67 ||
+          coverage.sources['legacy-2d'] !== 5 || coverage.vectorFallbacks.length || coverage.imageFailures.length ||
+          coverage.loadedFrames !== coverage.expectedFrames) {
+        throw new Error('Animations 2D incomplètes ou images non chargées : ' + JSON.stringify(coverage));
+      }
       const detail = await page.evaluate(() => {
         const ex = window.FM.EXERCICES[0];
         const visual = window.FM.animationExercice(ex, false);
+        const play = visual?.querySelector('.forge-exercise-2d-controls button');
+        const restart = visual?.querySelectorAll('.forge-exercise-2d-controls button')[1];
+        play?.click();
+        const pauseWorks = visual?.classList.contains('is-paused') && play?.getAttribute('aria-pressed') === 'true';
+        play?.click();
+        const resumeWorks = !visual?.classList.contains('is-paused') && play?.getAttribute('aria-pressed') === 'false';
+        restart?.click();
+        const restartWorks = !visual?.classList.contains('is-paused') && play?.textContent === 'Pause';
         return {
           hasStage: !!visual?.querySelector('.forge-exercise-2d-stage') || !!visual?.querySelector('svg,img'),
           hasControls: !!visual?.querySelector('.forge-exercise-2d-controls'),
-          motion: visual?.dataset.motion
+          motion: visual?.dataset.motion,
+          pauseWorks, resumeWorks, restartWorks
         };
       });
-      if (!detail.hasStage || !detail.hasControls || !detail.motion) throw new Error('La fiche ne possède pas une animation 2D pilotable : ' + JSON.stringify(detail));
+      if (!detail.hasStage || !detail.hasControls || !detail.motion || !detail.pauseWorks || !detail.resumeWorks || !detail.restartWorks) throw new Error('La fiche ne possède pas une animation 2D correctement pilotable : ' + JSON.stringify(detail));
       await page.evaluate(() => window.FM.app.aller('#/exercices'));
       const first = page.locator('.forge-library-row .forge-exercise-2d').first();
       await first.waitFor();

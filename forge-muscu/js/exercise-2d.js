@@ -8,11 +8,11 @@
   const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
   const ID_ASSETS = {
-    dc_barre: 'bench-press', dc_halteres: 'dumbbell-floor-press',
+    dc_barre: 'bench-press', dc_halteres: 'dumbbell-chest-press',
     de_halteres: 'dumbbell-shoulder-press', lat_halteres: 'lateral-raises', fente_bulgare: 'bulgarian-split-squat', releve_suspendu: 'hanging-knee-raise',
     di_barre: 'incline-bench-press', di_halteres: 'incline-dumbbell-press',
-    squat_pdc: 'squat', goblet: 'squat', presse_cuisses: 'leg-press',
-    rdl_barre: 'deadlift', farmer: 'farmers-walk', suitcase: 'suitcase-carry',
+    squat_pdc: 'bodyweight-squat', goblet: 'goblet-squat', presse_cuisses: 'leg-press',
+    rdl_barre: 'romanian-deadlift', farmer: 'farmers-walk', suitcase: 'suitcase-carry',
     rowing_barre: 'bent-over-row', rowing_haltere: 'dumbbell-row',
     tirage_vertical: 'lat-pulldown', pull_up: 'pull-up',
     curl_barre: 'barbell-curl', curl_halteres: 'alternating-dumbbell-curl',
@@ -20,39 +20,42 @@
     presse_epaules: 'shoulder-press-machine', presse_halteres: 'dumbbell-shoulder-press',
     elevation_laterale: 'lateral-raises', oiseau: 'reverse-pec-deck',
     hip_thrust: 'hip-thrusts', hip_uni: 'single-leg-glute-bridge', leg_curl: 'leg-curl',
-    extension_jambes: 'leg-extension', mollets_assis: 'calf-raises',
+    extension_jambes: 'leg-extension', mollets_assis: 'seated-calf-raise',
     crunch: 'crunches', crunch_poulie: 'cable-crunch',
     dips: 'dips', pompes: 'push-up', planche: 'plank',
     deadlift: 'deadlift', roulette: 'ab-wheel-rollout',
     curl_poignets: 'wrist-curl', ext_poignets: 'dumbbell-reverse-wrist-curl', suspension: 'dead-hang',
-    mollets_assis: 'seated-calf-raise', releve_sol: 'leg-raises',
+    releve_sol: 'leg-raises',
     shrug_halteres: 'dumbbell-shrug', shrug_barre: 'shrugs', shrug_elastique: 'cable-shrug',
     ytw_sol: 'prone-y-raise', serviette: 'towel-wring',
-    curl_marteau: 'hammer-curls', marteau_poulie: 'rope-hammer-curl',
+    marteau_poulie: 'rope-hammer-curl',
     marteau_elastique: 'band-bicep-curl', curl_inverse: 'reverse-curl',
-    crunch_poulie: 'cable-crunch', woodchop: 'cable-woodchopper',
+    woodchop: 'cable-woodchopper',
     presse_pecs: 'chest-press-machine', pompes_inclinees: 'incline-push-up',
     pompes_declinees: 'decline-push-up', ecarte_poulie: 'cable-fly-high-to-low',
     pec_deck: 'pec-deck', lat_poulie: 'cable-lateral-raise',
     lat_elastique: 'band-lateral-raise', face_pull: 'face-pulls',
     pec_deck_inverse: 'reverse-pec-deck', tirage_elastique: 'band-lat-pulldown',
     rowing_poulie: 'seated-cable-row', pompes_serrees: 'diamond-push-up',
-    goblet: 'goblet-squat', rdl_barre: 'romanian-deadlift',
-    rowing_serviette: 'towel-row', curl_serviette: 'towel-wring',
-    presse_cuisses: 'leg-press', nordic: 'nordic-hamstring-curl'
+        rowing_serviette: 'towel-row', curl_serviette: 'towel-wring',
+    nordic: 'nordic-hamstring-curl'
   };
   const NAME_ASSETS = [
-    [/développé couché|bench press/, 'bench-press'],
-    [/développé couché.*haltère|floor press/, 'dumbbell-floor-press'],
-    [/développé incliné|incline press/, 'incline-bench-press'],
-    [/développé haltères.*plat|dumbbell chest press/, 'dumbbell-chest-press'],
+    [/developpe couché.*haltere|dumbbell chest press/, 'dumbbell-chest-press'],
+    [/developpe couché au sol.*haltere|floor press/, 'dumbbell-floor-press'],
+    [/developpe couché.*barre|bench press/, 'bench-press'],
+    [/developpe incliné.*haltere|incline dumbbell press/, 'incline-dumbbell-press'],
+    [/developpe incliné.*barre|incline press/, 'incline-bench-press'],
+    [/dead bug/, 'dead-bug'], [/pallof press/, 'pallof-press'],
+    [/fente arriere|fentes arriere|reverse lunge/, 'reverse-lunge'],
+    [/extension triceps au dessus de la tete|overhead triceps extension/, 'overhead-triceps-extension'],
     [/squat|goblet/, 'squat'], [/presse.*cuisse|leg press/, 'leg-press'],
-    [/soulevé de terre roumain.*barre|barbell romanian deadlift/, 'romanian-deadlift'],
-    [/soulevé de terre roumain|romanian deadlift/, 'dumbbell-romanian-deadlift'],
-    [/soulevé de terre|deadlift/, 'deadlift'],
+    [/souleve de terre roumain.*barre|barbell romanian deadlift/, 'romanian-deadlift'],
+    [/souleve de terre roumain|romanian deadlift/, 'dumbbell-romanian-deadlift'],
+    [/souleve de terre|deadlift/, 'deadlift'],
     [/marche du fermier|farmer.?s walk|farmer carry/, 'farmers-walk'],
     [/marche valise|suitcase carry/, 'suitcase-carry'],
-    [/rowing.*haltère|dumbbell row/, 'dumbbell-row'],
+    [/rowing.*haltere|dumbbell row/, 'dumbbell-row'],
     [/rowing|tirage horizontal|seated row/, 'seated-cable-row'],
     [/tirage vertical élastique|band lat pulldown/, 'band-lat-pulldown'],
     [/tirage vertical|lat pulldown/, 'lat-pulldown'],
@@ -60,16 +63,16 @@
     [/curl.*barre|barbell curl/, 'barbell-curl'],
     [/curl.*poulie|cable curl/, 'cable-curl'],
     [/curl inversé|reverse curl/, 'reverse-curl'],
-    [/élévation latérale|lateral raise/, 'lateral-raises'],
-    [/développé militaire.*machine|shoulder press machine/, 'shoulder-press-machine'],
-    [/développé militaire|overhead press/, 'overhead-press'],
-    [/écarté.*poulie|cable crossover/, 'cable-fly-high-to-low'],
-    [/écarté.*haltère|dumbbell fly/, 'dumbbell-fly'],
-    [/face pull/, 'face-pulls'], [/hip thrust|pont fessier/, 'glute-bridge'],
+    [/elevation latérale|lateral raise/, 'lateral-raises'],
+    [/developpe militaire.*machine|shoulder press machine/, 'shoulder-press-machine'],
+    [/developpe militaire|overhead press/, 'overhead-press'],
+    [/ecarte.*poulie|cable crossover/, 'cable-fly-high-to-low'],
+    [/ecarte.*haltere|dumbbell fly/, 'dumbbell-fly'],
+    [/face pull/, 'face-pulls'], [/hip thrust/, 'hip-thrusts'], [/pont fessier/, 'glute-bridge'],
     [/leg curl|ischio.*machine/, 'leg-curl'], [/leg extension|extension.*genou/, 'leg-extension'],
-    [/mollet|calf raise/, 'calf-raises'], [/crunch.*poulie|cable crunch/, 'cable-crunch'],
-    [/crunch|abdominal/, 'crunches'], [/pompe inclinée|incline push up/, 'incline-push-up'],
-    [/pompe déclinée|decline push up/, 'decline-push-up'],
+    [/mollet assis|seated calf raise/, 'seated-calf-raise'], [/mollet|calf raise/, 'calf-raises'], [/crunch.*poulie|cable crunch/, 'cable-crunch'],
+    [/crunch|abdominal/, 'crunches'], [/pompe inclinee|incline push up/, 'incline-push-up'],
+    [/pompe declinee|decline push up/, 'decline-push-up'],
     [/pompe|push up/, 'push-up'],
   ];
 
@@ -168,19 +171,26 @@
       const play = document.createElement('button');
       play.type = 'button'; play.className = 'btn primaire petit'; play.textContent = 'Pause';
       play.setAttribute('aria-label', 'Mettre en pause l’animation 2D');
+      play.setAttribute('aria-pressed', 'false');
       play.addEventListener('click', () => {
         const paused = root.classList.toggle('is-paused');
         play.textContent = paused ? 'Lire' : 'Pause';
         play.setAttribute('aria-label', paused ? 'Lire l’animation 2D' : 'Mettre en pause l’animation 2D');
+        play.setAttribute('aria-pressed', String(paused));
       });
       const restart = document.createElement('button');
       restart.type = 'button'; restart.className = 'btn petit'; restart.textContent = 'Recommencer';
+      restart.setAttribute('aria-label', 'Recommencer l’animation 2D');
       restart.addEventListener('click', () => {
         root.classList.remove('is-paused');
-        stage.classList.remove('restart');
-        void stage.offsetWidth;
-        stage.classList.add('restart');
+        stage.querySelectorAll('*').forEach(element => {
+          element.style.animation = 'none';
+          void element.offsetWidth;
+          element.style.animation = '';
+        });
         play.textContent = 'Pause';
+        play.setAttribute('aria-label', 'Mettre en pause l’animation 2D');
+        play.setAttribute('aria-pressed', 'false');
       });
       controls.append(play, restart);
       root.append(controls);
@@ -194,10 +204,12 @@
     const play = document.createElement('button');
     play.type = 'button'; play.className = 'btn primaire petit'; play.textContent = 'Pause';
     play.setAttribute('aria-label', 'Mettre en pause l’animation 2D');
+    play.setAttribute('aria-pressed', 'false');
     play.addEventListener('click', () => {
       const paused = root.classList.toggle('is-paused');
       play.textContent = paused ? 'Lire' : 'Pause';
       play.setAttribute('aria-label', paused ? 'Lire l’animation 2D' : 'Mettre en pause l’animation 2D');
+      play.setAttribute('aria-pressed', String(paused));
     });
     const restart = document.createElement('button');
     restart.type = 'button'; restart.className = 'btn petit'; restart.textContent = 'Recommencer';
