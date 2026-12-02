@@ -84,7 +84,7 @@ const port = 4192;
         };
       });
       const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-      const precached = new Set([...serviceWorker.matchAll(/"((?:images\\/exercises\\/)[^"]+\\.webp)"/g)].map(match => match[1]));
+      const precached = new Set([...serviceWorker.matchAll(/"(images\/exercises\/[^"]+\.webp)"/g)].map(match => match[1]));
       const uncachedFrames = coverage.framePaths.filter(frame => !precached.has(frame));
       coverage.uncachedFrames = uncachedFrames;
       if (uncachedFrames.length) throw new Error('Images 2D absentes du cache hors ligne : ' + uncachedFrames.join(', '));
