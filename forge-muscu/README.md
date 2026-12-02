@@ -71,7 +71,7 @@ Les rangs Forge et les XP sont des indicateurs personnels, pas des classements o
 
 ## Animations 2D des exercices
 
-Les fiches et la bibliothèque utilisent une démonstration 2D cohérente : 67 exercices disposent d'une paire d'illustrations CC0 (départ et arrivée) animée en boucle ; 5 conservent leurs animations 2D historiques. Le service worker précharge les 68 paires CC0 utilisées par les correspondances d'exercices (136 images WebP), y compris les variantes disponibles pour rester disponibles hors ligne après l'installation de la nouvelle version. Le rendu ne dépend pas de WebGL. Les animations proposent lecture, pause et redémarrage, et respectent le réglage système de réduction des mouvements.
+Les fiches et la bibliothèque utilisent une démonstration 2D cohérente : 67 exercices disposent d'une paire d'illustrations CC0 (départ et arrivée) animée en boucle ; 5 conservent leurs animations 2D historiques. Le service worker précharge les 72 paires CC0 utilisées par les correspondances d'exercices (144 images WebP), y compris les variantes disponibles pour rester disponibles hors ligne après l'installation de la nouvelle version. Le rendu ne dépend pas de WebGL. Les animations proposent lecture, pause et redémarrage, et respectent le réglage système de réduction des mouvements.
 
 
 ## Illustrations des exercices
