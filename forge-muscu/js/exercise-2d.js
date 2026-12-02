@@ -168,19 +168,26 @@
       const play = document.createElement('button');
       play.type = 'button'; play.className = 'btn primaire petit'; play.textContent = 'Pause';
       play.setAttribute('aria-label', 'Mettre en pause l’animation 2D');
+      play.setAttribute('aria-pressed', 'false');
       play.addEventListener('click', () => {
         const paused = root.classList.toggle('is-paused');
         play.textContent = paused ? 'Lire' : 'Pause';
         play.setAttribute('aria-label', paused ? 'Lire l’animation 2D' : 'Mettre en pause l’animation 2D');
+        play.setAttribute('aria-pressed', String(paused));
       });
       const restart = document.createElement('button');
       restart.type = 'button'; restart.className = 'btn petit'; restart.textContent = 'Recommencer';
+      restart.setAttribute('aria-label', 'Recommencer l’animation 2D');
       restart.addEventListener('click', () => {
         root.classList.remove('is-paused');
-        stage.classList.remove('restart');
-        void stage.offsetWidth;
-        stage.classList.add('restart');
+        stage.querySelectorAll('*').forEach(element => {
+          element.style.animation = 'none';
+          void element.offsetWidth;
+          element.style.animation = '';
+        });
         play.textContent = 'Pause';
+        play.setAttribute('aria-label', 'Mettre en pause l’animation 2D');
+        play.setAttribute('aria-pressed', 'false');
       });
       controls.append(play, restart);
       root.append(controls);
@@ -194,10 +201,12 @@
     const play = document.createElement('button');
     play.type = 'button'; play.className = 'btn primaire petit'; play.textContent = 'Pause';
     play.setAttribute('aria-label', 'Mettre en pause l’animation 2D');
+    play.setAttribute('aria-pressed', 'false');
     play.addEventListener('click', () => {
       const paused = root.classList.toggle('is-paused');
       play.textContent = paused ? 'Lire' : 'Pause';
       play.setAttribute('aria-label', paused ? 'Lire l’animation 2D' : 'Mettre en pause l’animation 2D');
+      play.setAttribute('aria-pressed', String(paused));
     });
     const restart = document.createElement('button');
     restart.type = 'button'; restart.className = 'btn petit'; restart.textContent = 'Recommencer';
