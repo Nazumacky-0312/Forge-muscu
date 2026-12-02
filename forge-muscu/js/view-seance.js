@@ -38,6 +38,28 @@
     });
 
     const contenu = vues[actif](app, sousOnglet || '');
+    /* Le Programme réutilise les mêmes démonstrations 2D que la bibliothèque.
+       Les cartes .carte/.bloc suivent le même ordre que programme.jours/items,
+       comme dans l'éditeur de structures de séance. */
+    if (actif === 'programme' && FM.animationExercice && FM.EX && app.etat && app.etat.programme) {
+      const jours = app.etat.programme.jours || [];
+      const cartes = contenu.querySelectorAll('.carte');
+      jours.forEach((jour, jourIndex) => {
+        const carte = cartes[jourIndex];
+        if (!carte || !Array.isArray(jour.items)) return;
+        const blocs = carte.querySelectorAll('.bloc');
+        jour.items.forEach((item, itemIndex) => {
+          const bloc = blocs[itemIndex];
+          const exercice = item && FM.EX[item.exId];
+          if (!bloc || !exercice || bloc.querySelector('.forge-program-exercise-visual')) return;
+          const illustration = FM.animationExercice(exercice, true);
+          if (!illustration) return;
+          illustration.classList.add('forge-program-exercise-visual');
+          illustration.setAttribute('aria-label', 'Démonstration 2D : ' + exercice.nom);
+          bloc.prepend(illustration);
+        });
+      });
+    }
     /* Repère explicitement les boutons d'édition pour leur appliquer un style mobile dédié. */
     contenu.querySelectorAll('button').forEach((button) => {
       if (button.textContent.trim() === 'Modifier') button.classList.add('forge-edit-program-button');
