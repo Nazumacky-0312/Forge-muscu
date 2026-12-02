@@ -2,7 +2,7 @@
 
 - La branche `main` contient la refonte des démonstrations d'exercices en 2D (PR #29), publiée sur GitHub Pages.
 - Couverture de production vérifiée par CI : 72/72 exercices, dont 67 démonstrations par paires d'illustrations CC0 et 5 animations 2D historiques ; aucune vignette vectorielle générique.
-- PR #30 (`fix/2d-offline-coverage-and-controls`) prépare le précache hors ligne des 68 paires CC0, améliore les commandes d'animation et ajoute des vérifications réelles du chargement des 134 images rendues.
+- PR #30 (`fix/2d-offline-coverage-and-controls`) prépare le précache hors ligne des 72 paires CC0, améliore les commandes d'animation et ajoute des vérifications réelles du chargement des 134 images rendues.
 - La PR #30 n'est pas encore fusionnée ; ne pas annoncer sa publication avant réussite du workflow de production GitHub Pages.
 
 ---
