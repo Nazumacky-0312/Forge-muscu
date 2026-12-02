@@ -1,4 +1,5 @@
 name: Deploy Forge Muscu to GitHub Pages
+# Deployment trigger refresh: includes the latest Programme tab illustrations.
 
 on:
   push:
