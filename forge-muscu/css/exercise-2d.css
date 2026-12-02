@@ -48,3 +48,10 @@
 .forge-exercise-2d-legacy.forge-exercise-2d-compact .forge-exercise-2d-stage{width:136px;height:136px;min-height:136px;padding:0}
 .forge-exercise-2d-legacy.forge-exercise-2d-compact .forge-exercise-2d-stage>*{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain}
 .forge-exercise-2d.is-paused .forge-exercise-2d-stage *{animation-play-state:paused!important}
+
+
+/* Programme : mêmes vignettes 2D animées que dans l'onglet Exercices. */
+.forge-program-exercise-visual{display:block;width:136px;max-width:100%;height:136px;min-height:136px;flex:0 0 136px;margin:0 0 10px;overflow:hidden;border-radius:14px}
+.forge-program-exercise-visual .forge-exercise-2d-stage{width:136px;height:136px;min-height:136px;aspect-ratio:1/1;padding:0;border-radius:14px}
+.forge-program-exercise-visual .forge-exercise-2d-stage img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center;padding:0!important}
+.forge-program-exercise-visual .forge-exercise-2d-stage svg{width:100%;height:100%;max-height:none}
