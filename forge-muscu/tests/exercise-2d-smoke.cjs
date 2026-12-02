@@ -79,7 +79,7 @@ const port = 4192;
           vectorFallbacks,
           imageFailures,
           loadedFrames: images.filter(image => image.complete && image.naturalWidth > 0).length,
-          framePaths: images.map(image => image.getAttribute('src').replace(/^\\.\\//, '')),
+          framePaths: images.map(image => image.getAttribute('src').replace(/^\.\//, '')),
           expectedFrames: 134
         };
       });
