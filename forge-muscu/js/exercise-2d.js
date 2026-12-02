@@ -8,10 +8,10 @@
   const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
   const ID_ASSETS = {
-    dc_barre: 'bench-press', dc_halteres: 'dumbbell-floor-press',
+    dc_barre: 'bench-press', dc_halteres: 'dumbbell-chest-press',
     de_halteres: 'dumbbell-shoulder-press', lat_halteres: 'lateral-raises', fente_bulgare: 'bulgarian-split-squat', releve_suspendu: 'hanging-knee-raise',
     di_barre: 'incline-bench-press', di_halteres: 'incline-dumbbell-press',
-    squat_pdc: 'squat', goblet: 'squat', presse_cuisses: 'leg-press',
+    squat_pdc: 'bodyweight-squat', goblet: 'goblet-squat', presse_cuisses: 'leg-press',
     rdl_barre: 'deadlift', farmer: 'farmers-walk', suitcase: 'suitcase-carry',
     rowing_barre: 'bent-over-row', rowing_haltere: 'dumbbell-row',
     tirage_vertical: 'lat-pulldown', pull_up: 'pull-up',
@@ -42,10 +42,11 @@
     presse_cuisses: 'leg-press', nordic: 'nordic-hamstring-curl'
   };
   const NAME_ASSETS = [
-    [/développé couché|bench press/, 'bench-press'],
-    [/développé couché.*haltère|floor press/, 'dumbbell-floor-press'],
-    [/développé incliné|incline press/, 'incline-bench-press'],
-    [/développé haltères.*plat|dumbbell chest press/, 'dumbbell-chest-press'],
+    [/développé couché.*haltère|dumbbell chest press/, 'dumbbell-chest-press'],
+    [/développé couché au sol.*haltère|floor press/, 'dumbbell-floor-press'],
+    [/développé couché.*barre|bench press/, 'bench-press'],
+    [/développé incliné.*haltère|incline dumbbell press/, 'incline-dumbbell-press'],
+    [/développé incliné.*barre|incline press/, 'incline-bench-press'],
     [/squat|goblet/, 'squat'], [/presse.*cuisse|leg press/, 'leg-press'],
     [/soulevé de terre roumain.*barre|barbell romanian deadlift/, 'romanian-deadlift'],
     [/soulevé de terre roumain|romanian deadlift/, 'dumbbell-romanian-deadlift'],
@@ -65,9 +66,9 @@
     [/développé militaire|overhead press/, 'overhead-press'],
     [/écarté.*poulie|cable crossover/, 'cable-fly-high-to-low'],
     [/écarté.*haltère|dumbbell fly/, 'dumbbell-fly'],
-    [/face pull/, 'face-pulls'], [/hip thrust|pont fessier/, 'glute-bridge'],
+    [/face pull/, 'face-pulls'], [/hip thrust/, 'hip-thrusts'], [/pont fessier/, 'glute-bridge'],
     [/leg curl|ischio.*machine/, 'leg-curl'], [/leg extension|extension.*genou/, 'leg-extension'],
-    [/mollet|calf raise/, 'calf-raises'], [/crunch.*poulie|cable crunch/, 'cable-crunch'],
+    [/mollet assis|seated calf raise/, 'seated-calf-raise'], [/mollet|calf raise/, 'calf-raises'], [/crunch.*poulie|cable crunch/, 'cable-crunch'],
     [/crunch|abdominal/, 'crunches'], [/pompe inclinée|incline push up/, 'incline-push-up'],
     [/pompe déclinée|decline push up/, 'decline-push-up'],
     [/pompe|push up/, 'push-up'],
