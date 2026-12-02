@@ -80,7 +80,7 @@ const port = 4192;
           imageFailures,
           loadedFrames: images.filter(image => image.complete && image.naturalWidth > 0).length,
           framePaths: images.map(image => image.getAttribute('src').replace(/^\.\//, '')),
-          expectedFrames: 134
+          expectedFrames: 136
         };
       });
       const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
