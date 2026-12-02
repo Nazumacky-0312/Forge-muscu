@@ -4,6 +4,24 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const root = path.resolve(process.env.FORGE_SITE || 'public');
 const port = 4192;
+const exerciseSource = fs.readFileSync(path.join(root, 'js/exercise-2d.js'), 'utf8');
+const idBlock = exerciseSource.slice(exerciseSource.indexOf('const ID_ASSETS'), exerciseSource.indexOf('const NAME_ASSETS'));
+const nameBlock = exerciseSource.slice(exerciseSource.indexOf('const NAME_ASSETS'), exerciseSource.indexOf('function assetFor'));
+const idPairs = [...idBlock.matchAll(/^\s*([a-z0-9_]+): '([^']+)'/gm)];
+const idKeys = idPairs.map(match => match[1]);
+const duplicateIds = idKeys.filter((id, index) => idKeys.indexOf(id) !== index);
+if (duplicateIds.length) throw new Error('Correspondances 2D dupliquées : ' + [...new Set(duplicateIds)].join(', '));
+const mappedSlugs = [...new Set(idPairs.map(match => match[2]).concat([...nameBlock.matchAll(/, '([^']+)'/g)].map(match => match[1])))];
+const intentionalFallbacks = new Set(['plank', 'dead-hang']);
+const missingAssets = mappedSlugs.filter(slug => !intentionalFallbacks.has(slug) &&
+  (!fs.existsSync(path.join(root, 'images', 'exercises', slug, 'start.webp')) ||
+   !fs.existsSync(path.join(root, 'images', 'exercises', slug, 'end.webp'))));
+if (missingAssets.length) throw new Error('Correspondances 2D sans paire d’images : ' + missingAssets.join(', '));
+const serviceWorkerSource = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+const offlineAssets = new Set([...serviceWorkerSource.matchAll(/"(images\/exercises\/[^"]+\.webp)"/g)].map(match => match[1]));
+const missingOfflineAssets = mappedSlugs.filter(slug => !intentionalFallbacks.has(slug) &&
+  ['start', 'end'].some(frame => !offlineAssets.has('images/exercises/' + slug + '/' + frame + '.webp')));
+if (missingOfflineAssets.length) throw new Error('Correspondances 2D absentes du cache hors ligne : ' + missingOfflineAssets.join(', '));
 
 (async () => {
   const server = http.createServer((req, res) => {
