@@ -20,9 +20,13 @@
 .forge-2d-athlete.motion-carry .forge2d-leg-right{transform-box:fill-box;transform-origin:50% 0;animation:forge-2d-step 1.1s ease-in-out -0.55s infinite}
 .forge-2d-athlete.motion-rotate .forge2d-person{animation:forge-2d-rotate 2.2s ease-in-out infinite}
 .forge-2d-athlete.motion-calf .forge2d-person,.forge-2d-athlete.motion-flow .forge2d-person{animation:forge-2d-body 2.2s ease-in-out infinite}
-.forge-exercise-2d-compact{display:block;flex:0 0 96px;width:96px;max-width:96px;margin:0;overflow:hidden;border-radius:12px}
-.forge-exercise-2d-compact .forge-exercise-2d-stage{width:96px;height:104px;min-height:104px;border-radius:12px}
-.forge-exercise-2d-compact .forge-exercise-2d-stage img{padding:2px}
+.forge-exercise-2d-compact{display:block;flex:0 0 136px;width:136px;max-width:136px;height:136px;margin:0;overflow:hidden;border-radius:14px}
+.forge-exercise-2d-compact .forge-exercise-2d-stage{width:136px;height:136px;min-height:136px;aspect-ratio:1/1;border-radius:14px;padding:0}
+.forge-exercise-2d-compact .forge-exercise-2d-stage img{inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center;padding:0!important}
+.forge-exercise-2d-compact .forge-exercise-2d-stage svg{width:100%;height:100%;max-height:none}
+.forge-exercise-2d-legacy.forge-exercise-2d-compact{width:136px;height:136px;min-height:136px;flex:0 0 136px}
+.forge-exercise-2d-legacy.forge-exercise-2d-compact .forge-exercise-2d-stage{width:136px;height:136px;min-height:136px;padding:0}
+.forge-exercise-2d-legacy.forge-exercise-2d-compact .forge-exercise-2d-stage>*{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain}
 .forge-exercise-2d-legacy{min-width:0}
 .forge-exercise-2d-legacy> :first-child{max-width:100%}
 @keyframes forge-2d-cycle{0%,44%{opacity:1}50%,94%{opacity:0}100%{opacity:1}}
