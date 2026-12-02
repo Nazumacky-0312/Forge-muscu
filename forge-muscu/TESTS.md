@@ -5,7 +5,7 @@ Dernière mise à jour : 2 décembre 2026
 ## État actuel de la validation
 
 - La version `main` publiée par GitHub Pages passe les tests automatisés mobiles (390×844) et desktop (1365×900), y compris la couverture 2D des 72 exercices.
-- PR #30 renforce `tests/exercise-2d-smoke.cjs` : chargement réel des 134 images utilisées, vérification des 68 paires d'alias, absence de correspondances dupliquées, inclusion des images dans le cache PWA, et interactions pause/reprise/redémarrage.
+- PR #30 renforce `tests/exercise-2d-smoke.cjs` : chargement réel des 134 images utilisées, vérification des 72 paires d'alias, absence de correspondances dupliquées, inclusion des images dans le cache PWA, et interactions pause/reprise/redémarrage.
 - La validation de la PR #30 est en cours ; ne pas compter ces nouveaux contrôles comme réussis avant la fin du workflow.
 
 ## Couverture Playwright ajoutée
