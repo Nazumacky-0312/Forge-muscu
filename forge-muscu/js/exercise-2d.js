@@ -168,6 +168,8 @@
     if (!compact) {
       const controls = document.createElement('div');
       controls.className = 'forge-exercise-2d-controls';
+      controls.setAttribute('role', 'group');
+      controls.setAttribute('aria-label', 'Commandes de l’animation 2D');
       const play = document.createElement('button');
       play.type = 'button'; play.className = 'btn primaire petit'; play.textContent = 'Pause';
       play.setAttribute('aria-label', 'Mettre en pause l’animation 2D');
