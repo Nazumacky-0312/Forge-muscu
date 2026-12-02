@@ -132,6 +132,7 @@ if (missingOfflineAssets.length) throw new Error('Correspondances 2D absentes du
             hasStage: !!visual?.querySelector('.forge-exercise-2d-stage'),
             hasControls: !!controls,
             groupLabel: controls?.getAttribute('aria-label'),
+            touchTarget: play ? parseFloat(getComputedStyle(play).minHeight) : 0,
             pauseWorks, resumeWorks, restartWorks
           };
         };
@@ -145,6 +146,7 @@ if (missingOfflineAssets.length) throw new Error('Correspondances 2D absentes du
       for (const [kind, detail] of Object.entries(details)) {
         if (!detail || !detail.hasStage || !detail.hasControls ||
             detail.groupLabel !== 'Commandes de l’animation 2D' ||
+            detail.touchTarget < 44 ||
             !detail.pauseWorks || !detail.resumeWorks || !detail.restartWorks) {
           throw new Error('Commandes 2D ' + kind + ' incomplètes ou inaccessibles : ' + JSON.stringify(detail));
         }
@@ -152,6 +154,17 @@ if (missingOfflineAssets.length) throw new Error('Correspondances 2D absentes du
       if (details.legacy?.source !== 'legacy' || details.modern.source !== 'cc0') {
         throw new Error('Les deux familles de commandes 2D ne sont pas testées : ' + JSON.stringify(details));
       }
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const reducedMotion = await page.evaluate(() => {
+        const visual = window.FM.animationExercice(window.FM.EXERCICES[0], false);
+        document.body.append(visual);
+        const frame = visual.querySelector('.forge-exercise-2d-stage img');
+        const animationName = frame ? getComputedStyle(frame).animationName : 'none';
+        visual.remove();
+        return animationName;
+      });
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      if (reducedMotion !== 'none') throw new Error('Le réglage système de réduction des mouvements n’est pas respecté : ' + reducedMotion);
       await page.evaluate(() => window.FM.app.aller('#/exercices'));
       const first = page.locator('.forge-library-row .forge-exercise-2d').first();
       await first.waitFor();
