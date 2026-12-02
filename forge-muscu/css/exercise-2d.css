@@ -44,7 +44,7 @@
 
 .forge-exercise-2d-legacy-stage{padding:10px}
 .forge-exercise-2d-legacy-stage>*{max-width:100%;max-height:100%}
-.forge-exercise-2d-legacy.forge-exercise-2d-compact{width:96px;height:104px;min-height:104px;gap:0;flex:0 0 96px;overflow:hidden}
-.forge-exercise-2d-legacy.forge-exercise-2d-compact .forge-exercise-2d-stage{width:96px;height:104px;min-height:104px;padding:2px}
-.forge-exercise-2d-legacy.forge-exercise-2d-compact .forge-exercise-2d-stage>*{width:100%;height:100%;object-fit:contain}
+.forge-exercise-2d-legacy.forge-exercise-2d-compact{width:136px;height:136px;min-height:136px;gap:0;flex:0 0 136px;overflow:hidden}
+.forge-exercise-2d-legacy.forge-exercise-2d-compact .forge-exercise-2d-stage{width:136px;height:136px;min-height:136px;padding:0}
+.forge-exercise-2d-legacy.forge-exercise-2d-compact .forge-exercise-2d-stage>*{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain}
 .forge-exercise-2d.is-paused .forge-exercise-2d-stage *{animation-play-state:paused!important}
