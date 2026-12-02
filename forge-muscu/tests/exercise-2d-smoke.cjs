@@ -79,9 +79,15 @@ const port = 4192;
           vectorFallbacks,
           imageFailures,
           loadedFrames: images.filter(image => image.complete && image.naturalWidth > 0).length,
+          framePaths: images.map(image => image.getAttribute('src').replace(/^\\.\\//, '')),
           expectedFrames: 134
         };
       });
+      const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+      const precached = new Set([...serviceWorker.matchAll(/"((?:images\\/exercises\\/)[^"]+\\.webp)"/g)].map(match => match[1]));
+      const uncachedFrames = coverage.framePaths.filter(frame => !precached.has(frame));
+      coverage.uncachedFrames = uncachedFrames;
+      if (uncachedFrames.length) throw new Error('Images 2D absentes du cache hors ligne : ' + uncachedFrames.join(', '));
       console.log('Couverture 2D ' + viewport.name + ' : ' + JSON.stringify(coverage));
       if (coverage.total !== 72 || coverage.covered !== 72 || coverage.sources['cc0-2d-frames'] !== 67 ||
           coverage.sources['legacy-2d'] !== 5 || coverage.vectorFallbacks.length || coverage.imageFailures.length ||
