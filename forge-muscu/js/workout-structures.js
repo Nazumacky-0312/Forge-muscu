@@ -153,7 +153,10 @@
       };
       blocks.forEach((block, index) => {
         let pointerDragging = false;
-        block.draggable = true;
+        /* Le glissement est piloté par Pointer Events : un ancêtre draggable
+           déclenchait le drag HTML natif et interrompait pointermove sur mobile
+           comme sur desktop. Garder une seule mécanique évite cette concurrence. */
+        block.draggable = false;
         block.dataset.forgeExerciseIndex = String(index);
         const exerciseName = FM.EX[day.items[index].exId].nom;
         block.setAttribute('aria-label', `${exerciseName}, déplaçable. Utilise aussi les boutons Monter et Descendre.`);
@@ -193,34 +196,29 @@
             if (targetIndex === index) return;
             if (targetIndex !== index) moveItem(index, targetIndex);
           };
+          handle.style.touchAction = 'none';
+          handle.setAttribute('draggable', 'false');
           handle.addEventListener('pointerdown', event => {
             if (event.button !== undefined && event.button !== 0) return;
+            /* Annule le geste natif du navigateur et garde la capture pendant le
+               déplacement, même si le pointeur sort de la poignée. */
+            event.preventDefault();
             pointerDragging = true;
             moved = false;
             block.classList.add('forge-drag-source');
             document.addEventListener('pointermove', pointermove);
-            document.addEventListener('pointerup', () => { pointerDragging = false; block.classList.remove('forge-drag-source'); pointerup(); }, { once: true });
+            const terminer = () => {
+              if (!pointerDragging) return;
+              pointerDragging = false;
+              document.removeEventListener('pointermove', pointermove);
+              block.classList.remove('forge-drag-source');
+              pointerup();
+            };
+            handle.addEventListener('pointerup', terminer, { once: true });
+            handle.addEventListener('pointercancel', terminer, { once: true });
+            try { handle.setPointerCapture(event.pointerId); } catch (_) {}
           });
-          handle.addEventListener('dragstart', event => event.preventDefault());
         }
-        block.addEventListener('dragstart', event => {
-          if (pointerDragging) { event.preventDefault(); return; }
-          event.dataTransfer.effectAllowed = 'move';
-          event.dataTransfer.setData('text/plain', String(index));
-          block.classList.add('forge-drag-source');
-        });
-        block.addEventListener('dragend', () => block.classList.remove('forge-drag-source'));
-        block.addEventListener('dragover', event => { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; block.classList.add('forge-drop-target'); });
-        block.addEventListener('dragleave', () => block.classList.remove('forge-drop-target'));
-        block.addEventListener('drop', event => {
-          event.preventDefault(); block.classList.remove('forge-drop-target');
-          const from = Number(event.dataTransfer.getData('text/plain'));
-          const to = Number(block.dataset.forgeExerciseIndex);
-          if (!Number.isInteger(from) || !Number.isInteger(to) || from === to) return;
-          const [item] = day.items.splice(from, 1);
-          day.items.splice(to, 0, item);
-          app.sauver(); app.rendre();
-        });
       });
       const duplicate = FM.btn('Dupliquer cette séance', () => {
         if (app.etat.programme.jours.length >= 7) return;
