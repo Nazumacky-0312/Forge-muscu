@@ -170,11 +170,11 @@
             /* Résoudre la cible avant le défilement : le scroll peut déplacer la carte
                hors du pointeur pendant le même événement, surtout sur mobile. */
             let candidate = document.elementFromPoint(event.clientX, event.clientY)?.closest('.bloc[data-forge-exercise-index]');
-            if (!candidate || candidate.parentElement !== card) {
+            if (!candidate || !card.contains(candidate)) {
               candidate = [...card.querySelectorAll('.bloc[data-forge-exercise-index]')]
                 .find(item => { const rect = item.getBoundingClientRect(); return event.clientY >= rect.top && event.clientY <= rect.bottom; }) || null;
             }
-            if (candidate && candidate.parentElement === card) {
+            if (candidate && card.contains(candidate)) {
               if (targetBlock !== candidate) targetBlock?.classList.remove('forge-drop-target');
               targetBlock = candidate;
               targetBlock.classList.add('forge-drop-target');
