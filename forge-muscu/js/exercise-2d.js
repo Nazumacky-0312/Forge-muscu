@@ -168,6 +168,8 @@
     if (!compact) {
       const controls = document.createElement('div');
       controls.className = 'forge-exercise-2d-controls';
+      controls.setAttribute('role', 'group');
+      controls.setAttribute('aria-label', 'Commandes de l’animation 2D');
       const play = document.createElement('button');
       play.type = 'button'; play.className = 'btn primaire petit'; play.textContent = 'Pause';
       play.setAttribute('aria-label', 'Mettre en pause l’animation 2D');
@@ -201,6 +203,8 @@
   function addControls(root, stage) {
     const controls = document.createElement('div');
     controls.className = 'forge-exercise-2d-controls';
+    controls.setAttribute('role', 'group');
+    controls.setAttribute('aria-label', 'Commandes de l’animation 2D');
     const play = document.createElement('button');
     play.type = 'button'; play.className = 'btn primaire petit'; play.textContent = 'Pause';
     play.setAttribute('aria-label', 'Mettre en pause l’animation 2D');
@@ -213,6 +217,7 @@
     });
     const restart = document.createElement('button');
     restart.type = 'button'; restart.className = 'btn petit'; restart.textContent = 'Recommencer';
+    restart.setAttribute('aria-label', 'Recommencer l’animation 2D');
     restart.addEventListener('click', () => {
       root.classList.remove('is-paused');
       stage.querySelectorAll('*').forEach(element => {
@@ -221,6 +226,8 @@
         element.style.animation = '';
       });
       play.textContent = 'Pause';
+      play.setAttribute('aria-label', 'Mettre en pause l’animation 2D');
+      play.setAttribute('aria-pressed', 'false');
     });
     controls.append(play, restart);
     root.append(controls);
