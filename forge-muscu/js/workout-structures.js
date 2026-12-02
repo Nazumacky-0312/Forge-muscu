@@ -167,17 +167,24 @@
           heading.prepend(handle);
           let targetBlock = null;
           const pointermove = event => {
-            const edge = 72;
-            if (event.clientY > root.innerHeight - edge) root.scrollBy(0, Math.min(28, event.clientY - root.innerHeight + edge));
-            else if (event.clientY < edge) root.scrollBy(0, -Math.min(28, edge - event.clientY));
-            targetBlock?.classList.remove('forge-drop-target');
-            targetBlock = document.elementFromPoint(event.clientX, event.clientY)?.closest('.bloc[data-forge-exercise-index]');
-            if (!targetBlock || targetBlock.parentElement !== card) {
-              targetBlock = [...card.querySelectorAll('.bloc[data-forge-exercise-index]')]
-                .find(candidate => { const rect = candidate.getBoundingClientRect(); return event.clientY >= rect.top && event.clientY <= rect.bottom; }) || null;
+            /* Résoudre la cible avant le défilement : le scroll peut déplacer la carte
+               hors du pointeur pendant le même événement, surtout sur mobile. */
+            let candidate = document.elementFromPoint(event.clientX, event.clientY)?.closest('.bloc[data-forge-exercise-index]');
+            if (!candidate || candidate.parentElement !== card) {
+              candidate = [...card.querySelectorAll('.bloc[data-forge-exercise-index]')]
+                .find(item => { const rect = item.getBoundingClientRect(); return event.clientY >= rect.top && event.clientY <= rect.bottom; }) || null;
             }
-            if (targetBlock && targetBlock.parentElement === card) { targetBlock.classList.add('forge-drop-target'); if (targetBlock !== block) moved = true; }
-            else targetBlock = null;
+            if (candidate && candidate.parentElement === card) {
+              if (targetBlock !== candidate) targetBlock?.classList.remove('forge-drop-target');
+              targetBlock = candidate;
+              targetBlock.classList.add('forge-drop-target');
+              if (targetBlock !== block) moved = true;
+            }
+            /* Si le pointeur traverse un espace pendant le scroll, conserver la
+               dernière cible valide au lieu d'annuler silencieusement le déplacement. */
+            const edge = 72;
+            if (event.clientY > root.innerHeight - edge) root.scrollBy(0, Math.min(18, event.clientY - root.innerHeight + edge));
+            else if (event.clientY < edge) root.scrollBy(0, -Math.min(18, edge - event.clientY));
           };
           const pointerup = () => {
             document.removeEventListener('pointermove', pointermove);
