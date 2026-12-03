@@ -38,7 +38,13 @@
       button.setAttribute('aria-pressed', String(initial === minutes));
       button.dataset.forgeDurationMinutes = String(minutes);
       button.addEventListener('click', () => {
-        if (app) app.__forgeProfileDurationDraft = minutes;
+        if (app) {
+          app.__forgeProfileDurationDraft = minutes;
+          if (app.etat && app.etat.profil) {
+            app.etat.profil.duree = minutes;
+            app.sauver();
+          }
+        }
         group.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
       });
       group.append(button);
@@ -59,14 +65,13 @@
       save.addEventListener('click', () => {
         const chosen = Number(app?.__forgeProfileDurationDraft);
         if (!Number.isFinite(chosen) || chosen < 30 || chosen > 180) return;
-        root.queueMicrotask(() => {
-          if (!app.etat || !app.etat.profil) return;
+        if (app.etat && app.etat.profil) {
           app.etat.profil.duree = chosen;
           app.sauver();
           app.__forgeProfileDurationDraft = null;
-          app.rendre();
-        });
-      }, true);
+          root.queueMicrotask(() => app.rendre());
+        }
+      });
     }
   }
 
