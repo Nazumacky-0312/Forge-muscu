@@ -36,6 +36,7 @@ const port = 4206;
           context: select.parentElement?.parentElement?.innerText?.slice(0, 400),
           options: [...select.options].map(option => ({ value: option.value, label: option.textContent.trim() }))
         })),
+        durationNodes: [...document.querySelectorAll('#vue button, #vue label, #vue input, #vue [role]')].filter(node => /30 min|45 min|60 min/.test(node.textContent || node.getAttribute('aria-label') || node.value || '')).slice(0, 15).map(node => ({tag:node.tagName,type:node.type,value:node.value,text:node.textContent?.trim(),outer:node.outerHTML.slice(0,900),parent:node.parentElement?.outerHTML.slice(0,1600)})),
         extended: document.querySelectorAll('select[data-forge-duration-extended="true"]').length
       }));
       const duration = page.locator('select[data-forge-duration-extended="true"]').first();
