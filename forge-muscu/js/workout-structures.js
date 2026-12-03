@@ -170,21 +170,21 @@
           heading.prepend(handle);
           let targetBlock = null;
           const pointermove = event => {
-            /* Résoudre la cible avant le défilement : le scroll peut déplacer la carte
-               hors du pointeur pendant le même événement, surtout sur mobile. */
-            let candidate = document.elementFromPoint(event.clientX, event.clientY)?.closest('.bloc[data-forge-exercise-index]');
-            if (!candidate || !card.contains(candidate)) {
-              candidate = [...card.querySelectorAll('.bloc[data-forge-exercise-index]')]
-                .find(item => { const rect = item.getBoundingClientRect(); return event.clientY >= rect.top && event.clientY <= rect.bottom; }) || null;
-            }
+            /* La capture du pointeur retargete les événements vers la poignée :
+               on calcule donc la cible à partir de la géométrie des blocs, pas
+               de event.target ni de elementFromPoint. */
+            const candidates = [...card.querySelectorAll('.bloc[data-forge-exercise-index]')];
+            const candidate = candidates
+              .filter(item => item !== block)
+              .map(item => ({ item, rect: item.getBoundingClientRect() }))
+              .filter(entry => event.clientY >= entry.rect.top && event.clientY <= entry.rect.bottom)
+              .sort((a, b) => Math.abs(event.clientY - (a.rect.top + a.rect.bottom) / 2) - Math.abs(event.clientY - (b.rect.top + b.rect.bottom) / 2))[0]?.item || null;
             if (candidate && card.contains(candidate)) {
               if (targetBlock !== candidate) targetBlock?.classList.remove('forge-drop-target');
               targetBlock = candidate;
               targetBlock.classList.add('forge-drop-target');
-              if (targetBlock !== block) moved = true;
+              moved = true;
             }
-            /* Si le pointeur traverse un espace pendant le scroll, conserver la
-               dernière cible valide au lieu d'annuler silencieusement le déplacement. */
             const edge = 72;
             if (event.clientY > root.innerHeight - edge) root.scrollBy(0, Math.min(18, event.clientY - root.innerHeight + edge));
             else if (event.clientY < edge) root.scrollBy(0, -Math.min(18, edge - event.clientY));
@@ -214,8 +214,8 @@
               block.classList.remove('forge-drag-source');
               pointerup();
             };
-            handle.addEventListener('pointerup', terminer, { once: true });
-            handle.addEventListener('pointercancel', terminer, { once: true });
+            document.addEventListener('pointerup', terminer, { once: true });
+            document.addEventListener('pointercancel', terminer, { once: true });
             try { handle.setPointerCapture(event.pointerId); } catch (_) {}
           });
         }
