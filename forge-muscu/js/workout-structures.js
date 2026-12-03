@@ -189,6 +189,7 @@
           };
           const pointerup = event => {
             root.removeEventListener('pointermove', pointermove, true);
+            root.removeEventListener('mousemove', pointermove, true);
             /* Recalculer au relâchement évite de perdre la cible si le dernier
                pointermove a été capturé ou coalescé par le navigateur. */
             const finalTarget = event ? cibleLaPlusProche(event.clientY) : targetBlock;
@@ -208,6 +209,7 @@
             moved = false;
             block.classList.add('forge-drag-source');
             root.addEventListener('pointermove', pointermove, true);
+            root.addEventListener('mousemove', pointermove, true);
             const terminer = pointerEvent => {
               if (!pointerDragging) return;
               pointerDragging = false;
@@ -216,6 +218,7 @@
               pointerup(pointerEvent);
             };
             root.addEventListener('pointerup', terminer, { once: true, capture: true });
+            root.addEventListener('mouseup', terminer, { once: true, capture: true });
             root.addEventListener('pointercancel', terminer, { once: true, capture: true });
             try { handle.setPointerCapture(event.pointerId); } catch (_) {}
           });
