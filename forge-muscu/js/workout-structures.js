@@ -177,51 +177,48 @@
             }).sort((a, b) => a.distance - b.distance)[0]?.item || null;
           };
           const pointermove = event => {
-            /* La capture du pointeur retargete les événements vers la poignée.
-               La cible est donc calculée depuis les centres réels des blocs. */
-            const candidate = cibleLaPlusProche(event.clientY);
-            if (candidate && card.contains(candidate)) {
-              if (targetBlock !== candidate) targetBlock?.classList.remove('forge-drop-target');
-              targetBlock = candidate;
-              targetBlock.classList.add('forge-drop-target');
-              moved = true;
-            }
+            /* Sans capture de pointeur, elementFromPoint retrouve l'exercice
+               réellement survolé. Le calcul géométrique couvre les espaces. */
+            const hit = document.elementFromPoint(event.clientX, event.clientY)?.closest('.bloc[data-forge-exercise-index]');
+            const candidate = hit && card.contains(hit) ? hit : cibleLaPlusProche(event.clientY);
+            if (!candidate || !card.contains(candidate) || candidate === block) return;
+            if (targetBlock !== candidate) targetBlock?.classList.remove('forge-drop-target');
+            targetBlock = candidate;
+            targetBlock.classList.add('forge-drop-target');
+            moved = true;
           };
-          const pointerup = event => {
-            root.removeEventListener('pointermove', pointermove, true);
-            root.removeEventListener('mousemove', pointermove, true);
-            /* Recalculer au relâchement évite de perdre la cible si le dernier
-               pointermove a été capturé ou coalescé par le navigateur. */
-            const finalTarget = event ? cibleLaPlusProche(event.clientY) : targetBlock;
+          const terminer = event => {
+            if (!pointerDragging) return;
+            pointerDragging = false;
+            document.removeEventListener('pointermove', pointermove, true);
+            document.removeEventListener('mousemove', pointermove, true);
+            document.removeEventListener('pointerup', terminer, true);
+            document.removeEventListener('mouseup', terminer, true);
+            document.removeEventListener('pointercancel', terminer, true);
+            block.classList.remove('forge-drag-source');
+            const hit = event ? document.elementFromPoint(event.clientX, event.clientY)?.closest('.bloc[data-forge-exercise-index]') : null;
+            const finalTarget = hit && card.contains(hit) && hit !== block ? hit : targetBlock;
             const targetIndex = finalTarget ? Number(finalTarget.dataset.forgeExerciseIndex) : index;
             targetBlock?.classList.remove('forge-drop-target');
-            finalTarget?.classList.remove('forge-drop-target');
             if (targetIndex !== index) moveItem(index, targetIndex);
           };
           handle.style.touchAction = 'none';
           handle.setAttribute('draggable', 'false');
-          handle.addEventListener('pointerdown', event => {
-            if (event.button !== undefined && event.button !== 0) return;
-            /* Annule le geste natif du navigateur et garde la capture pendant le
-               déplacement, même si le pointeur sort de la poignée. */
+          const commencer = event => {
+            if (pointerDragging || (event.button !== undefined && event.button !== 0)) return;
             event.preventDefault();
             pointerDragging = true;
             moved = false;
+            targetBlock = null;
             block.classList.add('forge-drag-source');
-            root.addEventListener('pointermove', pointermove, true);
-            root.addEventListener('mousemove', pointermove, true);
-            const terminer = pointerEvent => {
-              if (!pointerDragging) return;
-              pointerDragging = false;
-              document.removeEventListener('pointermove', pointermove);
-              block.classList.remove('forge-drag-source');
-              pointerup(pointerEvent);
-            };
-            root.addEventListener('pointerup', terminer, { once: true, capture: true });
-            root.addEventListener('mouseup', terminer, { once: true, capture: true });
-            root.addEventListener('pointercancel', terminer, { once: true, capture: true });
-            try { handle.setPointerCapture(event.pointerId); } catch (_) {}
-          });
+            document.addEventListener('pointermove', pointermove, true);
+            document.addEventListener('mousemove', pointermove, true);
+            document.addEventListener('pointerup', terminer, true);
+            document.addEventListener('mouseup', terminer, true);
+            document.addEventListener('pointercancel', terminer, true);
+          };
+          handle.addEventListener('pointerdown', commencer);
+          handle.addEventListener('mousedown', commencer);
         }
       });
       const duplicate = FM.btn('Dupliquer cette séance', () => {
