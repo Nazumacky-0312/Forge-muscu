@@ -102,8 +102,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
       await page.mouse.up();
       await page.waitForTimeout(150);
       const after = await page.evaluate(() => window.FM.app.etat.programme.jours[0].items.map(item => item.exId));
-      const dragDebug = await page.evaluate(() => window.__forgeDragDebug || null);
-      if (after[2] !== before[3] || after[3] !== before[2]) throw new Error('Le glisser-déposer ne réorganise pas le programme : ' + JSON.stringify({ before, after, source, target, count: await exerciseBlocks.count(), dragDebug }));
+      if (after[2] !== before[3] || after[3] !== before[2]) throw new Error('Le glisser-déposer ne réorganise pas le programme : ' + JSON.stringify({ before, after, source, target, count: await exerciseBlocks.count() }));
       await page.getByRole('button', { name: 'Dupliquer cette séance' }).first().click();
       await page.waitForFunction(() => window.FM.app.etat.programme.jours.length === 4);
       await page.reload({ waitUntil: 'domcontentloaded' });
