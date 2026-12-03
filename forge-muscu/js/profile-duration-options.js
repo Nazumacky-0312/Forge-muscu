@@ -66,21 +66,25 @@
       }
     }, true);
 
-    const save = [...view.querySelectorAll('button')].find(button => /enregistrer le profil/i.test(button.textContent || ''));
-    if (save && !save.dataset.forgeDurationSaveHook) {
-      save.dataset.forgeDurationSaveHook = 'true';
-      save.addEventListener('click', () => {
-        const chosen = Number(app?.__forgeProfileDurationPending ?? app?.__forgeProfileDurationDraft);
-        if (!Number.isFinite(chosen) || chosen < 30 || chosen > 180) return;
-        if (app.etat && app.etat.profil) {
-          app.etat.profil.duree = chosen;
-          app.sauver();
-          app.__forgeProfileDurationDraft = null;
-          app.__forgeProfileDurationPending = null;
-          root.queueMicrotask(() => app.rendre());
-        }
-      });
-    }
+  }
+
+  if (!FM.__forgeProfileDurationSaveListener) {
+    FM.__forgeProfileDurationSaveListener = true;
+    root.document.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button || !/enregistrer le profil/i.test(button.textContent || '')) return;
+      const app = FM.app;
+      const chosen = Number(app?.__forgeProfileDurationPending);
+      if (!Number.isFinite(chosen) || chosen < 30 || chosen > 180) return;
+      root.setTimeout(() => {
+        if (!app.etat || !app.etat.profil) return;
+        app.etat.profil.duree = chosen;
+        app.sauver();
+        app.__forgeProfileDurationDraft = null;
+        app.__forgeProfileDurationPending = null;
+        app.rendre();
+      }, 0);
+    }, true);
   }
 
   FM.vues.profil = function (app, ...args) {
