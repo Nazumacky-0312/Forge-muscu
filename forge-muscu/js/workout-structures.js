@@ -208,12 +208,12 @@
             moved = false;
             block.classList.add('forge-drag-source');
             document.addEventListener('pointermove', pointermove);
-            const terminer = () => {
+            const terminer = pointerEvent => {
               if (!pointerDragging) return;
               pointerDragging = false;
               document.removeEventListener('pointermove', pointermove);
               block.classList.remove('forge-drag-source');
-              pointerup(event);
+              pointerup(pointerEvent);
             };
             document.addEventListener('pointerup', terminer, { once: true });
             document.addEventListener('pointercancel', terminer, { once: true });
