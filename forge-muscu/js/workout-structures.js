@@ -153,7 +153,10 @@
       };
       blocks.forEach((block, index) => {
         let pointerDragging = false;
-        block.draggable = true;
+        /* Le glissement est piloté par Pointer Events : un ancêtre draggable
+           déclenchait le drag HTML natif et interrompait pointermove sur mobile
+           comme sur desktop. Garder une seule mécanique évite cette concurrence. */
+        block.draggable = false;
         block.dataset.forgeExerciseIndex = String(index);
         const exerciseName = FM.EX[day.items[index].exId].nom;
         block.setAttribute('aria-label', `${exerciseName}, déplaçable. Utilise aussi les boutons Monter et Descendre.`);
@@ -166,61 +169,60 @@
           }, 'forge-drag-handle', { 'aria-label': `Déplacer ${exerciseName} vers le haut`, title: `Faire glisser pour déplacer ${exerciseName}` });
           heading.prepend(handle);
           let targetBlock = null;
-          const pointermove = event => {
-            /* Résoudre la cible avant le défilement : le scroll peut déplacer la carte
-               hors du pointeur pendant le même événement, surtout sur mobile. */
-            let candidate = document.elementFromPoint(event.clientX, event.clientY)?.closest('.bloc[data-forge-exercise-index]');
-            if (!candidate || !card.contains(candidate)) {
-              candidate = [...card.querySelectorAll('.bloc[data-forge-exercise-index]')]
-                .find(item => { const rect = item.getBoundingClientRect(); return event.clientY >= rect.top && event.clientY <= rect.bottom; }) || null;
-            }
-            if (candidate && card.contains(candidate)) {
-              if (targetBlock !== candidate) targetBlock?.classList.remove('forge-drop-target');
-              targetBlock = candidate;
-              targetBlock.classList.add('forge-drop-target');
-              if (targetBlock !== block) moved = true;
-            }
-            /* Si le pointeur traverse un espace pendant le scroll, conserver la
-               dernière cible valide au lieu d'annuler silencieusement le déplacement. */
-            const edge = 72;
-            if (event.clientY > root.innerHeight - edge) root.scrollBy(0, Math.min(18, event.clientY - root.innerHeight + edge));
-            else if (event.clientY < edge) root.scrollBy(0, -Math.min(18, edge - event.clientY));
+          const cibleLaPlusProche = clientY => {
+            const candidates = [...card.querySelectorAll('.bloc[data-forge-exercise-index]')].filter(item => item !== block);
+            return candidates.map(item => {
+              const rect = item.getBoundingClientRect();
+              return { item, distance: Math.abs(clientY - (rect.top + rect.bottom) / 2) };
+            }).sort((a, b) => a.distance - b.distance)[0]?.item || null;
           };
-          const pointerup = () => {
-            document.removeEventListener('pointermove', pointermove);
-            const targetIndex = targetBlock ? Number(targetBlock.dataset.forgeExerciseIndex) : index;
+          const pointermove = event => {
+            /* Sans capture de pointeur, elementFromPoint retrouve l'exercice
+               réellement survolé. Le calcul géométrique couvre les espaces. */
+            const hit = document.elementFromPoint(event.clientX, event.clientY)?.closest('.bloc[data-forge-exercise-index]');
+            const candidate = hit && card.contains(hit) ? hit : cibleLaPlusProche(event.clientY);
+            if (!candidate || !card.contains(candidate) || candidate === block) return;
+            if (targetBlock !== candidate) targetBlock?.classList.remove('forge-drop-target');
+            targetBlock = candidate;
+            targetBlock.classList.add('forge-drop-target');
+            moved = true;
+            if (root.__forgeDragDebug) { root.__forgeDragDebug.moves++; root.__forgeDragDebug.lastY = event.clientY; root.__forgeDragDebug.lastCandidate = candidate.dataset.forgeExerciseIndex; }
+          };
+          const terminer = event => {
+            if (!pointerDragging) return;
+            pointerDragging = false;
+            document.removeEventListener('pointermove', pointermove, true);
+            document.removeEventListener('mousemove', pointermove, true);
+            document.removeEventListener('pointerup', terminer, true);
+            document.removeEventListener('mouseup', terminer, true);
+            document.removeEventListener('pointercancel', terminer, true);
+            block.classList.remove('forge-drag-source');
+            const hit = event ? document.elementFromPoint(event.clientX, event.clientY)?.closest('.bloc[data-forge-exercise-index]') : null;
+            const finalTarget = hit && card.contains(hit) && hit !== block ? hit : targetBlock;
+            const targetIndex = finalTarget ? Number(finalTarget.dataset.forgeExerciseIndex) : index;
             targetBlock?.classList.remove('forge-drop-target');
-            if (targetIndex === index) return;
+            if (root.__forgeDragDebug) { root.__forgeDragDebug.ended = true; root.__forgeDragDebug.upY = event && event.clientY; root.__forgeDragDebug.finalTarget = targetIndex; }
             if (targetIndex !== index) moveItem(index, targetIndex);
           };
-          handle.addEventListener('pointerdown', event => {
-            if (event.button !== undefined && event.button !== 0) return;
+          handle.style.touchAction = 'none';
+          handle.setAttribute('draggable', 'false');
+          const commencer = event => {
+            if (pointerDragging || (event.button !== undefined && event.button !== 0)) return;
+            event.preventDefault();
             pointerDragging = true;
+            root.__forgeDragDebug = { started: true, moves: 0, downY: event.clientY, sourceIndex: index };
             moved = false;
+            targetBlock = null;
             block.classList.add('forge-drag-source');
-            document.addEventListener('pointermove', pointermove);
-            document.addEventListener('pointerup', () => { pointerDragging = false; block.classList.remove('forge-drag-source'); pointerup(); }, { once: true });
-          });
-          handle.addEventListener('dragstart', event => event.preventDefault());
+            document.addEventListener('pointermove', pointermove, true);
+            document.addEventListener('mousemove', pointermove, true);
+            document.addEventListener('pointerup', terminer, true);
+            document.addEventListener('mouseup', terminer, true);
+            document.addEventListener('pointercancel', terminer, true);
+          };
+          handle.addEventListener('pointerdown', commencer);
+          handle.addEventListener('mousedown', commencer);
         }
-        block.addEventListener('dragstart', event => {
-          if (pointerDragging) { event.preventDefault(); return; }
-          event.dataTransfer.effectAllowed = 'move';
-          event.dataTransfer.setData('text/plain', String(index));
-          block.classList.add('forge-drag-source');
-        });
-        block.addEventListener('dragend', () => block.classList.remove('forge-drag-source'));
-        block.addEventListener('dragover', event => { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; block.classList.add('forge-drop-target'); });
-        block.addEventListener('dragleave', () => block.classList.remove('forge-drop-target'));
-        block.addEventListener('drop', event => {
-          event.preventDefault(); block.classList.remove('forge-drop-target');
-          const from = Number(event.dataTransfer.getData('text/plain'));
-          const to = Number(block.dataset.forgeExerciseIndex);
-          if (!Number.isInteger(from) || !Number.isInteger(to) || from === to) return;
-          const [item] = day.items.splice(from, 1);
-          day.items.splice(to, 0, item);
-          app.sauver(); app.rendre();
-        });
       });
       const duplicate = FM.btn('Dupliquer cette séance', () => {
         if (app.etat.programme.jours.length >= 7) return;

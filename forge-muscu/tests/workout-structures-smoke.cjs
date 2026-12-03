@@ -71,29 +71,39 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 
       await page.evaluate(() => window.FM.app.aller('#/programme'));
       await page.getByRole('button', { name: 'Modifier' }).first().click();
-      const exerciseBlocks = page.locator('.forge-seance-panel .carte .bloc[draggable="true"]');
+      const editorCard = page.locator('.forge-seance-panel .carte').filter({ has: page.locator('input[aria-label="Nom de la séance"]') }).first();
+      const exerciseBlocks = editorCard.locator('.bloc[data-forge-exercise-index]');
+      const dragHandles = editorCard.locator('.forge-drag-handle');
       await exerciseBlocks.nth(1).waitFor();
+      await dragHandles.nth(3).waitFor();
       const before = await page.evaluate(() => window.FM.app.etat.programme.jours[0].items.map(item => item.exId));
+      /* Garder la largeur mobile réelle, mais donner assez de hauteur au test
+         pour que les deux poignées longues soient visibles sans recouvrir l'en-tête fixe. */
+      await page.setViewportSize({ width: viewport.width, height: Math.max(viewport.height, 1400) });
       const boxes = await page.evaluate(({ height }) => {
         document.documentElement.style.scrollBehavior = 'auto';
-        const source = document.querySelectorAll('.forge-drag-handle')[2].getBoundingClientRect();
-        const target = document.querySelectorAll('.forge-drag-handle')[3].getBoundingClientRect();
+        const editorCard = [...document.querySelectorAll('.forge-seance-panel .carte')].find(card => card.querySelector('input[aria-label="Nom de la séance"]'));
+        if (!editorCard) throw new Error('Carte du programme introuvable pour le glisser-déposer.');
+        const handles = editorCard.querySelectorAll('.forge-drag-handle');
+        const source = handles[2].getBoundingClientRect();
+        const target = handles[3].getBoundingClientRect();
         const sourceDocumentY = source.top + window.scrollY;
         const targetDocumentY = target.top + window.scrollY;
         window.scrollTo(0, Math.max(0, (sourceDocumentY + targetDocumentY) / 2 - height / 2));
         return true;
-      }, { height: viewport.height });
+      }, { height: Math.max(viewport.height, 1400) });
       await page.waitForTimeout(50);
-      const source = await page.locator('.forge-drag-handle').nth(2).boundingBox();
-      const target = await page.locator('.forge-drag-handle').nth(3).boundingBox();
-      if (source.y < 0 || target.y + target.height > viewport.height) throw new Error('Les deux poignées doivent être visibles pour le contrôle du glisser-déposer : ' + JSON.stringify({ source, target, viewport }));
+      const source = await dragHandles.nth(2).boundingBox();
+      const target = await dragHandles.nth(3).boundingBox();
+      if (source.y < 80 || target.y + target.height > Math.max(viewport.height, 1400) - 80) throw new Error('Les deux poignées doivent être visibles pour le contrôle du glisser-déposer : ' + JSON.stringify({ source, target, viewport }));
       await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2);
       await page.mouse.down();
       await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 4 });
       await page.mouse.up();
       await page.waitForTimeout(150);
       const after = await page.evaluate(() => window.FM.app.etat.programme.jours[0].items.map(item => item.exId));
-      if (after[2] !== before[3] || after[3] !== before[2]) throw new Error('Le glisser-déposer ne réorganise pas le programme : ' + JSON.stringify({ before, after, source, target, count: await exerciseBlocks.count() }));
+      const dragDebug = await page.evaluate(() => window.__forgeDragDebug || null);
+      if (after[2] !== before[3] || after[3] !== before[2]) throw new Error('Le glisser-déposer ne réorganise pas le programme : ' + JSON.stringify({ before, after, source, target, count: await exerciseBlocks.count(), dragDebug }));
       await page.getByRole('button', { name: 'Dupliquer cette séance' }).first().click();
       await page.waitForFunction(() => window.FM.app.etat.programme.jours.length === 4);
       await page.reload({ waitUntil: 'domcontentloaded' });
