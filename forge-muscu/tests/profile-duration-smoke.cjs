@@ -30,6 +30,7 @@ const port = 4206;
       await page.waitForTimeout(500);
       const debug = await page.evaluate(() => ({
         profileType: typeof window.FM?.vues?.profil,
+        profileState: window.FM?.app?.etat?.profil,
         title: document.querySelector('#vue')?.innerText?.slice(0, 2500),
         selects: [...document.querySelectorAll('#vue select')].map(select => ({
           id: select.id, name: select.name, label: [...(select.labels || [])].map(label => label.textContent),
