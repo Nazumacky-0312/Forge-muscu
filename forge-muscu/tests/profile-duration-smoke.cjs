@@ -38,6 +38,7 @@ const port = 4206;
       await page.getByRole('button', { name: 'Enregistrer le profil' }).click();
       await page.waitForFunction(() => window.FM?.app?.etat?.profil?.duree === 120);
       await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => window.FM?.app?.etat?.profil?.duree === 120);
       const savedTwoHours = page.locator('#vue [role="group"][aria-label="Durée"] button').filter({ hasText: '2 h (120 min)' });
       await savedTwoHours.waitFor();
       if (await savedTwoHours.getAttribute('aria-pressed') !== 'true') throw new Error('La durée de 2 h ne reste pas enregistrée après rechargement.');
