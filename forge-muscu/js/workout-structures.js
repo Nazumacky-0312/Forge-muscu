@@ -186,6 +186,7 @@
             targetBlock = candidate;
             targetBlock.classList.add('forge-drop-target');
             moved = true;
+            if (root.__forgeDragDebug) { root.__forgeDragDebug.moves++; root.__forgeDragDebug.lastY = event.clientY; root.__forgeDragDebug.lastCandidate = candidate.dataset.forgeExerciseIndex; }
           };
           const terminer = event => {
             if (!pointerDragging) return;
@@ -200,6 +201,7 @@
             const finalTarget = hit && card.contains(hit) && hit !== block ? hit : targetBlock;
             const targetIndex = finalTarget ? Number(finalTarget.dataset.forgeExerciseIndex) : index;
             targetBlock?.classList.remove('forge-drop-target');
+            if (root.__forgeDragDebug) { root.__forgeDragDebug.ended = true; root.__forgeDragDebug.upY = event && event.clientY; root.__forgeDragDebug.finalTarget = targetIndex; }
             if (targetIndex !== index) moveItem(index, targetIndex);
           };
           handle.style.touchAction = 'none';
@@ -208,6 +210,7 @@
             if (pointerDragging || (event.button !== undefined && event.button !== 0)) return;
             event.preventDefault();
             pointerDragging = true;
+            root.__forgeDragDebug = { started: true, moves: 0, downY: event.clientY, sourceIndex: index };
             moved = false;
             targetBlock = null;
             block.classList.add('forge-drag-source');
