@@ -27,7 +27,19 @@ const port = 4206;
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(`http://127.0.0.1:${port}/#/profil`, { waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(500);
+      const debug = await page.evaluate(() => ({
+        profileType: typeof window.FM?.vues?.profil,
+        title: document.querySelector('#vue')?.innerText?.slice(0, 2500),
+        selects: [...document.querySelectorAll('#vue select')].map(select => ({
+          id: select.id, name: select.name, label: [...(select.labels || [])].map(label => label.textContent),
+          context: select.parentElement?.parentElement?.innerText?.slice(0, 400),
+          options: [...select.options].map(option => ({ value: option.value, label: option.textContent.trim() }))
+        })),
+        extended: document.querySelectorAll('select[data-forge-duration-extended="true"]').length
+      }));
       const duration = page.locator('select[data-forge-duration-extended="true"]').first();
+      if (!(await duration.count())) throw new Error('Aucun sélecteur de durée étendu. Diagnostic : ' + JSON.stringify(debug));
       await duration.waitFor();
       const options = await duration.locator('option').evaluateAll(nodes => nodes.map(option => ({ value: option.value, label: option.textContent.trim() })));
       const twoHours = options.find(option => /2 h(?:\\s*\\(120 min\\))?/.test(option.label) || option.label.includes('120 min'));
