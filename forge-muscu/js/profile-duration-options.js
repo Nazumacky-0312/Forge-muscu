@@ -38,7 +38,7 @@
       const hasDurationContext =
         /dur[eé]e.{0,60}(?:s[eé]ance|entra[iî]nement)|(?:s[eé]ance|entra[iî]nement).{0,60}dur[eé]e|temps.{0,40}s[eé]ance|s[eé]ance.{0,40}temps|session.{0,40}duration/.test(identity) ||
         /(?:duree|duration|session.?time)/.test([select.id, select.name].join(' ').toLowerCase());
-      const hasMinuteOptions = /\\b(?:min|minutes?)\\b|\\b\\d+\\s*h(?:\\s*\\d+)?\\b/.test(optionLabels);
+      const hasMinuteOptions = /\b(?:min|minutes?)\b|\b\d+\\s*h(?:\\s*\d+)?\b/.test(optionLabels);
       if (!hasDurationContext && !(hasMinuteOptions && /s[eé]ance|entra[iî]nement|session/.test(identity))) continue;
 
       const parsed = options.map(option => ({ option, minutes: minutesOption(option) }))
