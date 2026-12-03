@@ -71,7 +71,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 
       await page.evaluate(() => window.FM.app.aller('#/programme'));
       await page.getByRole('button', { name: 'Modifier' }).first().click();
-      const exerciseBlocks = page.locator('.forge-seance-panel .carte .bloc[draggable="true"]');
+      const exerciseBlocks = page.locator('.forge-seance-panel .carte .bloc[data-forge-exercise-index]');
       await exerciseBlocks.nth(1).waitFor();
       const before = await page.evaluate(() => window.FM.app.etat.programme.jours[0].items.map(item => item.exId));
       const boxes = await page.evaluate(({ height }) => {
