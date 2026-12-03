@@ -25,7 +25,9 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Inspect profile duration implementation
-        run: unzip -p forge-muscu.zip forge-muscu/js/view-profile.js | grep -n -C 12 -E "Durée|duree|duree" || true
+        run: |
+          unzip -p forge-muscu.zip forge-muscu/js/view-profile.js | grep -n -C 12 -E "Durée|duree|duree" || true
+          exit 1
 
       - name: Prepare site
         run: |
