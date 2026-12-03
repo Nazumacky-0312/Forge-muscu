@@ -24,6 +24,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Inspect Profile duration normalization
+        run: |
+          echo '--- data.js ---'
+          unzip -p forge-muscu.zip forge-muscu/js/data.js | grep -n -C 10 -E "duree|durée" || true
+          echo '--- store.js ---'
+          unzip -p forge-muscu.zip forge-muscu/js/store.js | grep -n -C 10 -E "duree|durée" || true
+          echo '--- view-profile.js ---'
+          unzip -p forge-muscu.zip forge-muscu/js/view-profile.js | grep -n -C 10 -E "duree|durée|Durée" || true
+          exit 1
+
       - name: Prepare site
         run: |
           mkdir -p public
