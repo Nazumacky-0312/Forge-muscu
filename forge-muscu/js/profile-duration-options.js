@@ -40,6 +40,7 @@
       button.addEventListener('click', () => {
         if (app) {
           app.__forgeProfileDurationDraft = minutes;
+          app.__forgeProfileDurationPending = minutes;
           if (app.etat && app.etat.profil) {
             app.etat.profil.duree = minutes;
             app.sauver();
@@ -56,19 +57,23 @@
       const button = event.target.closest('button');
       if (!button || button.dataset.forgeDurationMinutes) return;
       const minutes = lireMinutes(button.textContent);
-      if (app && Number.isFinite(minutes)) app.__forgeProfileDurationDraft = minutes;
+      if (app && Number.isFinite(minutes)) {
+        app.__forgeProfileDurationDraft = minutes;
+        app.__forgeProfileDurationPending = minutes;
+      }
     }, true);
 
     const save = [...view.querySelectorAll('button')].find(button => /enregistrer le profil/i.test(button.textContent || ''));
     if (save && !save.dataset.forgeDurationSaveHook) {
       save.dataset.forgeDurationSaveHook = 'true';
       save.addEventListener('click', () => {
-        const chosen = Number(app?.__forgeProfileDurationDraft);
+        const chosen = Number(app?.__forgeProfileDurationPending ?? app?.__forgeProfileDurationDraft);
         if (!Number.isFinite(chosen) || chosen < 30 || chosen > 180) return;
         if (app.etat && app.etat.profil) {
           app.etat.profil.duree = chosen;
           app.sauver();
           app.__forgeProfileDurationDraft = null;
+          app.__forgeProfileDurationPending = null;
           root.queueMicrotask(() => app.rendre());
         }
       });
