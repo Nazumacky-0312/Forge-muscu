@@ -37,8 +37,19 @@ const port = 4206;
       if (await twoHours.getAttribute('aria-pressed') !== 'true') throw new Error('Le bouton 2 h ne devient pas sélectionné.');
       await page.getByRole('button', { name: 'Enregistrer le profil' }).click();
       await page.waitForFunction(() => window.FM?.app?.etat?.profil?.duree === 120);
+      const beforeReload = await page.evaluate(() => ({
+        profile: window.FM.app.etat.profil,
+        key: window.FM.store.CLE,
+        stored: localStorage.getItem(window.FM.store.CLE)
+      }));
+      console.log('Profil avant rechargement : ' + JSON.stringify(beforeReload));
       await page.reload({ waitUntil: 'domcontentloaded' });
-      await page.waitForFunction(() => window.FM?.app?.etat?.profil?.duree === 120);
+      const afterReload = await page.evaluate(() => ({
+        profile: window.FM?.app?.etat?.profil,
+        key: window.FM?.store?.CLE,
+        stored: window.FM?.store?.CLE ? localStorage.getItem(window.FM.store.CLE) : null
+      }));
+      if (afterReload.profile?.duree !== 120) throw new Error('La durée de 2 h n’est pas restaurée après rechargement : ' + JSON.stringify({ beforeReload, afterReload }));
       const savedTwoHours = page.locator('#vue [role="group"][aria-label="Durée"] button').filter({ hasText: '2 h (120 min)' });
       await savedTwoHours.waitFor();
       if (await savedTwoHours.getAttribute('aria-pressed') !== 'true') throw new Error('La durée de 2 h ne reste pas enregistrée après rechargement.');
