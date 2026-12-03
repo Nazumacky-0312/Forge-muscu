@@ -169,31 +169,32 @@
           }, 'forge-drag-handle', { 'aria-label': `Déplacer ${exerciseName} vers le haut`, title: `Faire glisser pour déplacer ${exerciseName}` });
           heading.prepend(handle);
           let targetBlock = null;
+          const cibleLaPlusProche = clientY => {
+            const candidates = [...card.querySelectorAll('.bloc[data-forge-exercise-index]')].filter(item => item !== block);
+            return candidates.map(item => {
+              const rect = item.getBoundingClientRect();
+              return { item, distance: Math.abs(clientY - (rect.top + rect.bottom) / 2) };
+            }).sort((a, b) => a.distance - b.distance)[0]?.item || null;
+          };
           const pointermove = event => {
-            /* La capture du pointeur retargete les événements vers la poignée :
-               on calcule donc la cible à partir de la géométrie des blocs, pas
-               de event.target ni de elementFromPoint. */
-            const candidates = [...card.querySelectorAll('.bloc[data-forge-exercise-index]')];
-            const candidate = candidates
-              .filter(item => item !== block)
-              .map(item => ({ item, rect: item.getBoundingClientRect() }))
-              .filter(entry => event.clientY >= entry.rect.top && event.clientY <= entry.rect.bottom)
-              .sort((a, b) => Math.abs(event.clientY - (a.rect.top + a.rect.bottom) / 2) - Math.abs(event.clientY - (b.rect.top + b.rect.bottom) / 2))[0]?.item || null;
+            /* La capture du pointeur retargete les événements vers la poignée.
+               La cible est donc calculée depuis les centres réels des blocs. */
+            const candidate = cibleLaPlusProche(event.clientY);
             if (candidate && card.contains(candidate)) {
               if (targetBlock !== candidate) targetBlock?.classList.remove('forge-drop-target');
               targetBlock = candidate;
               targetBlock.classList.add('forge-drop-target');
               moved = true;
             }
-            const edge = 72;
-            if (event.clientY > root.innerHeight - edge) root.scrollBy(0, Math.min(18, event.clientY - root.innerHeight + edge));
-            else if (event.clientY < edge) root.scrollBy(0, -Math.min(18, edge - event.clientY));
           };
-          const pointerup = () => {
+          const pointerup = event => {
             document.removeEventListener('pointermove', pointermove);
-            const targetIndex = targetBlock ? Number(targetBlock.dataset.forgeExerciseIndex) : index;
+            /* Recalculer au relâchement évite de perdre la cible si le dernier
+               pointermove a été capturé ou coalescé par le navigateur. */
+            const finalTarget = event ? cibleLaPlusProche(event.clientY) : targetBlock;
+            const targetIndex = finalTarget ? Number(finalTarget.dataset.forgeExerciseIndex) : index;
             targetBlock?.classList.remove('forge-drop-target');
-            if (targetIndex === index) return;
+            finalTarget?.classList.remove('forge-drop-target');
             if (targetIndex !== index) moveItem(index, targetIndex);
           };
           handle.style.touchAction = 'none';
@@ -212,7 +213,7 @@
               pointerDragging = false;
               document.removeEventListener('pointermove', pointermove);
               block.classList.remove('forge-drag-source');
-              pointerup();
+              pointerup(event);
             };
             document.addEventListener('pointerup', terminer, { once: true });
             document.addEventListener('pointercancel', terminer, { once: true });
