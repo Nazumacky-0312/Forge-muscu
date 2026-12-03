@@ -1,75 +1,78 @@
-/* Étend les choix de durée d'entraînement dans Profil jusqu'à 3 heures. */
+/* Ajoute des durées de séance personnalisables jusqu'à 3 heures dans Profil. */
 (function (root) {
   'use strict';
   const FM = root.FM;
   if (!FM || !FM.vues || typeof FM.vues.profil !== 'function') return;
 
   const original = FM.vues.profil;
-  const minutesCibles = [];
-  for (let minutes = 30; minutes <= 180; minutes += 15) minutesCibles.push(minutes);
+  const cibles = [];
+  for (let minutes = 75; minutes <= 180; minutes += 15) cibles.push(minutes);
 
-  function minutesOption(option) {
-    const value = String(option.value || '').trim().toLowerCase();
-    const label = String(option.textContent || '').trim().toLowerCase();
-    const numeric = Number(value.replace(',', '.'));
-    if (Number.isFinite(numeric) && value !== '') {
-      if (numeric > 0 && numeric <= 3 && /h|heure/.test(label)) return Math.round(numeric * 60);
-      return Math.round(numeric);
-    }
-    const hourMinute = label.match(/(\d+(?:[,.]\d+)?)\s*h(?:\s*(\d{1,2}))?/);
-    if (hourMinute) return Math.round(Number(hourMinute[1].replace(',', '.')) * 60) + Number(hourMinute[2] || 0);
-    const minuteMatch = label.match(/(\d+)\s*(?:min|minutes?)/);
-    return minuteMatch ? Number(minuteMatch[1]) : null;
+  function lireMinutes(label) {
+    const text = String(label || '').toLowerCase();
+    const hm = text.match(/(\d+)\s*h(?:\s*(\d{1,2}))?/);
+    if (hm) return Number(hm[1]) * 60 + Number(hm[2] || 0);
+    const min = text.match(/(\d+)\s*min/);
+    return min ? Number(min[1]) : null;
   }
 
-  function etendre(rootView) {
-    if (!rootView || typeof rootView.querySelectorAll !== 'function') return;
-    const selects = [...rootView.querySelectorAll('select')];
-    for (const select of selects) {
-      const label = [...(select.labels || [])].map(node => node.textContent || '').join(' ');
-      const ancestors = [];
-      let node = select;
-      for (let depth = 0; node && depth < 4; depth++, node = node.parentElement) {
-        ancestors.push(node.textContent || '');
-      }
-      const identity = [select.id, select.name, select.getAttribute('aria-label'), label, ...ancestors].join(' ').toLowerCase();
-      const options = [...select.options];
-      const optionLabels = options.map(option => option.textContent || '').join(' ').toLowerCase();
-      const hasDurationContext =
-        /dur[eé]e.{0,60}(?:s[eé]ance|entra[iî]nement)|(?:s[eé]ance|entra[iî]nement).{0,60}dur[eé]e|temps.{0,40}s[eé]ance|s[eé]ance.{0,40}temps|session.{0,40}duration/.test(identity) ||
-        /(?:duree|duration|session.?time)/.test([select.id, select.name].join(' ').toLowerCase());
-      const hasMinuteOptions = /\b(?:min|minutes?)\b|\b\d+\\s*h(?:\\s*\d+)?\b/.test(optionLabels);
-      if (!hasDurationContext && !(hasMinuteOptions && /s[eé]ance|entra[iî]nement|session/.test(identity))) continue;
+  function etendre(view, app) {
+    if (!view || typeof view.querySelector !== 'function') return;
+    const group = view.querySelector('[role="group"][aria-label="Durée"]');
+    if (!group) return;
 
-      const parsed = options.map(option => ({ option, minutes: minutesOption(option) }))
-        .filter(item => item.minutes !== null && item.minutes > 0);
-      if (!parsed.length) continue;
-      const hourScale = parsed.some(item => {
-        const value = Number(item.option.value);
-        return Number.isFinite(value) && value > 0 && value <= 3 && /h|heure/.test((item.option.textContent || '').toLowerCase());
+    const buttons = [...group.querySelectorAll('button')];
+    const existing = new Set(buttons.map(button => lireMinutes(button.textContent)).filter(Number.isFinite));
+    const selectedInitial = buttons.find(button => button.getAttribute('aria-pressed') === 'true');
+    const initial = selectedInitial ? lireMinutes(selectedInitial.textContent) : Number(app?.etat?.profil?.duree);
+    if (app && Number.isFinite(initial)) app.__forgeProfileDurationDraft = initial;
+
+    for (const minutes of cibles) {
+      if (existing.has(minutes)) continue;
+      const button = root.document.createElement('button');
+      button.type = 'button';
+      button.className = buttons[0]?.className || 'btn puce';
+      button.textContent = minutes % 60 === 0
+        ? (minutes / 60) + ' h (' + minutes + ' min)'
+        : Math.floor(minutes / 60) + ' h ' + String(minutes % 60).padStart(2, '0') + ' (' + minutes + ' min)';
+      button.setAttribute('aria-pressed', String(initial === minutes));
+      button.dataset.forgeDurationMinutes = String(minutes);
+      button.addEventListener('click', () => {
+        if (app) app.__forgeProfileDurationDraft = minutes;
+        group.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
       });
-      const present = new Set(parsed.map(item => item.minutes));
-      for (const minutes of minutesCibles) {
-        if (present.has(minutes)) continue;
-        const option = root.document.createElement('option');
-        option.value = hourScale ? String(Number((minutes / 60).toFixed(2))) : String(minutes);
-        option.textContent = minutes % 60 === 0
-          ? (minutes / 60) + ' h (' + minutes + ' min)'
-          : Math.floor(minutes / 60) + ' h ' + String(minutes % 60).padStart(2, '0') + ' (' + minutes + ' min)';
-        option.dataset.forgeDurationExtended = 'true';
-        select.append(option);
-      }
-      const ordered = [...select.options].filter(option => option.value !== '')
-        .sort((a, b) => (minutesOption(a) ?? 99999) - (minutesOption(b) ?? 99999));
-      const placeholder = [...select.options].filter(option => option.value === '');
-      select.replaceChildren(...placeholder, ...ordered);
-      select.dataset.forgeDurationExtended = 'true';
+      group.append(button);
+    }
+
+    /* Les boutons d'origine continuent d'utiliser leur logique de brouillon.
+       On mémorise aussi leur valeur pour conserver le même comportement. */
+    group.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button || button.dataset.forgeDurationMinutes) return;
+      const minutes = lireMinutes(button.textContent);
+      if (app && Number.isFinite(minutes)) app.__forgeProfileDurationDraft = minutes;
+    }, true);
+
+    const save = [...view.querySelectorAll('button')].find(button => /enregistrer le profil/i.test(button.textContent || ''));
+    if (save && !save.dataset.forgeDurationSaveHook) {
+      save.dataset.forgeDurationSaveHook = 'true';
+      save.addEventListener('click', () => {
+        const chosen = Number(app?.__forgeProfileDurationDraft);
+        if (!Number.isFinite(chosen) || chosen < 30 || chosen > 180) return;
+        root.queueMicrotask(() => {
+          if (!app.etat || !app.etat.profil) return;
+          app.etat.profil.duree = chosen;
+          app.sauver();
+          app.__forgeProfileDurationDraft = null;
+          app.rendre();
+        });
+      }, true);
     }
   }
 
   FM.vues.profil = function (app, ...args) {
     const view = original.call(this, app, ...args);
-    etendre(view);
+    etendre(view, app);
     return view;
   };
 })(window);
