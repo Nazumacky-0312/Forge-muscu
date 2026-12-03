@@ -35,9 +35,11 @@
       const identity = [select.id, select.name, select.getAttribute('aria-label'), label, ...ancestors].join(' ').toLowerCase();
       const options = [...select.options];
       const optionLabels = options.map(option => option.textContent || '').join(' ').toLowerCase();
-      const hasDurationContext = /dur[eé]e|temps.{0,30}s[eé]ance|s[eé]ance.{0,30}temps|session.{0,30}duration/.test(identity);
-      const hasMinuteOptions = /\b(?:min|minutes?)\b|\b\d+\s*h(?:\s*\d+)?\b/.test(optionLabels);
-      if (!hasDurationContext && !hasMinuteOptions) continue;
+      const hasDurationContext =
+        /dur[eé]e.{0,60}(?:s[eé]ance|entra[iî]nement)|(?:s[eé]ance|entra[iî]nement).{0,60}dur[eé]e|temps.{0,40}s[eé]ance|s[eé]ance.{0,40}temps|session.{0,40}duration/.test(identity) ||
+        /(?:duree|duration|session.?time)/.test([select.id, select.name].join(' ').toLowerCase());
+      const hasMinuteOptions = /\\b(?:min|minutes?)\\b|\\b\\d+\\s*h(?:\\s*\\d+)?\\b/.test(optionLabels);
+      if (!hasDurationContext && !(hasMinuteOptions && /s[eé]ance|entra[iî]nement|session/.test(identity))) continue;
 
       const parsed = options.map(option => ({ option, minutes: minutesOption(option) }))
         .filter(item => item.minutes !== null && item.minutes > 0);
