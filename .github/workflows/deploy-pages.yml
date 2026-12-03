@@ -69,7 +69,7 @@ jobs:
       - name: Install browser test dependencies
         run: |
           npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
 
       - name: Test Séance on mobile and desktop
         run: FORGE_SITE=public node forge-muscu/tests/seance-smoke.cjs
