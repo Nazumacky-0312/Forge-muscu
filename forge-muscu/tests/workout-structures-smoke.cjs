@@ -77,6 +77,9 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
       await exerciseBlocks.nth(1).waitFor();
       await dragHandles.nth(3).waitFor();
       const before = await page.evaluate(() => window.FM.app.etat.programme.jours[0].items.map(item => item.exId));
+      /* Garder la largeur mobile réelle, mais donner assez de hauteur au test
+         pour que les deux poignées longues soient visibles sans recouvrir l'en-tête fixe. */
+      await page.setViewportSize({ width: viewport.width, height: Math.max(viewport.height, 1400) });
       const boxes = await page.evaluate(({ height }) => {
         document.documentElement.style.scrollBehavior = 'auto';
         const editorCard = [...document.querySelectorAll('.forge-seance-panel .carte')].find(card => card.querySelector('input[aria-label="Nom de la séance"]'));
@@ -88,11 +91,11 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
         const targetDocumentY = target.top + window.scrollY;
         window.scrollTo(0, Math.max(0, (sourceDocumentY + targetDocumentY) / 2 - height / 2));
         return true;
-      }, { height: viewport.height });
+      }, { height: Math.max(viewport.height, 1400) });
       await page.waitForTimeout(50);
       const source = await dragHandles.nth(2).boundingBox();
       const target = await dragHandles.nth(3).boundingBox();
-      if (source.y < 0 || target.y + target.height > viewport.height) throw new Error('Les deux poignées doivent être visibles pour le contrôle du glisser-déposer : ' + JSON.stringify({ source, target, viewport }));
+      if (source.y < 80 || target.y + target.height > Math.max(viewport.height, 1400) - 80) throw new Error('Les deux poignées doivent être visibles pour le contrôle du glisser-déposer : ' + JSON.stringify({ source, target, viewport }));
       await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2);
       await page.mouse.down();
       await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 4 });
