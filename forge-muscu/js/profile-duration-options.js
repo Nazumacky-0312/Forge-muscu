@@ -24,7 +24,10 @@
     const buttons = [...group.querySelectorAll('button')];
     const existing = new Set(buttons.map(button => lireMinutes(button.textContent)).filter(Number.isFinite));
     const selectedInitial = buttons.find(button => button.getAttribute('aria-pressed') === 'true');
-    const initial = selectedInitial ? lireMinutes(selectedInitial.textContent) : Number(app?.etat?.profil?.duree);
+    const storedDuration = Number(app?.etat?.profil?.duree);
+    const initial = Number.isFinite(storedDuration) && storedDuration > 0
+      ? storedDuration
+      : (selectedInitial ? lireMinutes(selectedInitial.textContent) : null);
     if (app && Number.isFinite(initial)) app.__forgeProfileDurationDraft = initial;
 
     for (const minutes of cibles) {
