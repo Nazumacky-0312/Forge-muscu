@@ -188,7 +188,7 @@
             }
           };
           const pointerup = event => {
-            document.removeEventListener('pointermove', pointermove);
+            root.removeEventListener('pointermove', pointermove, true);
             /* Recalculer au relâchement évite de perdre la cible si le dernier
                pointermove a été capturé ou coalescé par le navigateur. */
             const finalTarget = event ? cibleLaPlusProche(event.clientY) : targetBlock;
@@ -207,7 +207,7 @@
             pointerDragging = true;
             moved = false;
             block.classList.add('forge-drag-source');
-            document.addEventListener('pointermove', pointermove);
+            root.addEventListener('pointermove', pointermove, true);
             const terminer = pointerEvent => {
               if (!pointerDragging) return;
               pointerDragging = false;
@@ -215,8 +215,8 @@
               block.classList.remove('forge-drag-source');
               pointerup(pointerEvent);
             };
-            document.addEventListener('pointerup', terminer, { once: true });
-            document.addEventListener('pointercancel', terminer, { once: true });
+            root.addEventListener('pointerup', terminer, { once: true, capture: true });
+            root.addEventListener('pointercancel', terminer, { once: true, capture: true });
             try { handle.setPointerCapture(event.pointerId); } catch (_) {}
           });
         }
