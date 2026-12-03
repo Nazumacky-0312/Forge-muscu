@@ -74,6 +74,9 @@ jobs:
       - name: Test Séance on mobile and desktop
         run: FORGE_SITE=public node forge-muscu/tests/seance-smoke.cjs
 
+      - name: Test profile session duration choices on mobile and desktop
+        run: FORGE_SITE=public node forge-muscu/tests/profile-duration-smoke.cjs
+
       - name: Test supersets, circuits and program editing on mobile and desktop
         run: FORGE_SITE=public node forge-muscu/tests/workout-structures-smoke.cjs
 
