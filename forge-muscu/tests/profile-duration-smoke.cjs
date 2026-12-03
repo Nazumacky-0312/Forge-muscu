@@ -27,32 +27,23 @@ const port = 4206;
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(`http://127.0.0.1:${port}/#/profil`, { waitUntil: 'domcontentloaded' });
-      await page.waitForTimeout(500);
-      const debug = await page.evaluate(() => ({
-        profileType: typeof window.FM?.vues?.profil,
-        profileState: window.FM?.app?.etat?.profil,
-        title: document.querySelector('#vue')?.innerText?.slice(0, 2500),
-        selects: [...document.querySelectorAll('#vue select')].map(select => ({
-          id: select.id, name: select.name, label: [...(select.labels || [])].map(label => label.textContent),
-          context: select.parentElement?.parentElement?.innerText?.slice(0, 400),
-          options: [...select.options].map(option => ({ value: option.value, label: option.textContent.trim() }))
-        })),
-        durationNodes: [...document.querySelectorAll('#vue button, #vue label, #vue input, #vue [role]')].filter(node => /30 min|45 min|60 min/.test(node.textContent || node.getAttribute('aria-label') || node.value || '')).slice(0, 15).map(node => ({tag:node.tagName,type:node.type,value:node.value,text:node.textContent?.trim(),outer:node.outerHTML.slice(0,900),parent:node.parentElement?.outerHTML.slice(0,1600)})),
-        extended: document.querySelectorAll('select[data-forge-duration-extended="true"]').length
-      }));
-      const duration = page.locator('select[data-forge-duration-extended="true"]').first();
-      if (!(await duration.count())) throw new Error('Aucun sélecteur de durée étendu. Diagnostic : ' + JSON.stringify(debug));
-      await duration.waitFor();
-      const options = await duration.locator('option').evaluateAll(nodes => nodes.map(option => ({ value: option.value, label: option.textContent.trim() })));
-      const twoHours = options.find(option => /2 h(?:\\s*\\(120 min\\))?/.test(option.label) || option.label.includes('120 min'));
-      const threeHours = options.find(option => option.label.includes('3 h') && option.label.includes('180 min'));
-      if (!twoHours || !threeHours) throw new Error('Les choix 2 h et 3 h doivent être disponibles : ' + JSON.stringify(options));
-      await duration.selectOption(twoHours.value);
-      const selected = await duration.inputValue();
-      if (selected !== twoHours.value) throw new Error('La durée de 2 h ne peut pas être sélectionnée.');
+      const group = page.locator('#vue [role="group"][aria-label="Durée"]');
+      await group.waitFor();
+      const twoHours = group.getByRole('button', { name: /2 h \(120 min\)/ });
+      const threeHours = group.getByRole('button', { name: /3 h \(180 min\)/ });
+      await twoHours.waitFor();
+      await threeHours.waitFor();
+      await twoHours.click();
+      if (await twoHours.getAttribute('aria-pressed') !== 'true') throw new Error('Le bouton 2 h ne devient pas sélectionné.');
+      await page.getByRole('button', { name: 'Enregistrer le profil' }).click();
+      await page.waitForFunction(() => window.FM?.app?.etat?.profil?.duree === 120);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      const savedTwoHours = page.locator('#vue [role="group"][aria-label="Durée"] button').filter({ hasText: '2 h (120 min)' });
+      await savedTwoHours.waitFor();
+      if (await savedTwoHours.getAttribute('aria-pressed') !== 'true') throw new Error('La durée de 2 h ne reste pas enregistrée après rechargement.');
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       if (overflow || errors.length) throw new Error('Profil mobile/desktop ou JavaScript invalide : ' + JSON.stringify({ overflow, errors }));
-      console.log('Durée des séances Profil ' + viewport.name + ' : 2 h à 3 h disponibles, sélection OK');
+      console.log('Durée des séances Profil ' + viewport.name + ' : 30 min à 3 h, 2 h sauvegardées');
       await page.close();
     }
   } finally {
