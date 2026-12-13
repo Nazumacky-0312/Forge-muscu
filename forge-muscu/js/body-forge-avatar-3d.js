@@ -39,11 +39,12 @@ const MUSCLE_GROUP={
   trapezius_l:'traps', trapezius_r:'traps',
   upper_arm_muscles_l:'upperarms', upper_arm_muscles_r:'upperarms'
 };
-const loader=new GLTFLoader();
-loader.setMeshoptDecoder(MeshoptDecoder);
+const loader=GLTFLoader?new GLTFLoader():null;
+if(loader)loader.setMeshoptDecoder(MeshoptDecoder);
 const modelCache=new Map();
 async function getModel(sex,onProgress){
   const key=sex==='f'?'female':'male';
+  if(!loader)throw new Error('Moteur 3D indisponible hors ligne.');
   if(modelCache.has(key))return modelCache.get(key);
   const url='https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/anatomy-'+key+'.glb';
   const promise=loader.loadAsync(url,onProgress).then(gltf=>gltf.scene);

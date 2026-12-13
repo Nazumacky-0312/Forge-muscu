@@ -9,9 +9,10 @@
   const normaliserAvant = FM.normaliser;
   FM.normaliser = function (donnees) {
     const e = normaliserAvant(donnees);
+    /* e.mesures n'existe pas encore pendant ce calcul : ne jamais le lire ici. */
     e.mesures = tableau(donnees.mesures).filter(m => objet(m) && Number.isFinite(Number(m.date))).map(m => {
-      const base = e.mesures.find(x => x.id === m.id) || { id: FM.uid(), date: Number(m.date) };
-      for (const [k, max] of Object.entries({ epaules:300, hanches:300, avantBras:100, cou:100, poignet:100, mollet:150, cheville:100, thorax:300, fessiers:300, avantCuisse:150, bicepsContracte:100 })) base[k] = nombre(m[k], max);
+      const base = { id: typeof m.id === 'string' ? m.id.slice(0,60) : FM.uid(), date: Number(m.date) };
+      for (const [k, max] of Object.entries({ poids:400, taille:300, poitrine:300, tailleCorps:250, bras:100, cuisse:150, epaules:300, hanches:300, avantBras:100, cou:100, poignet:100, mollet:150, cheville:100, thorax:300, fessiers:300, avantCuisse:150, bicepsContracte:100 })) base[k] = nombre(m[k], max);
       return base;
     });
     e.nutrition = tableau(donnees.nutrition).filter(n => objet(n) && Number.isFinite(Number(n.date))).slice(-500).map(n => ({
