@@ -1,10 +1,11 @@
 /* Hors ligne. Change VERSION après toute modification d'un fichier. */
-const VERSION = 'forge-muscu-v53';
+const VERSION = 'forge-muscu-v54';
 const FICHIERS = [
-  "./","index.html","manifest.webmanifest","css/styles.css","css/liftoff.css","css/coach.css","css/navigation.css","css/premium.css","css/start-ranks.css","css/body-forge-avatar-3d.css","css/progress-photos.css","css/progression-hub.css","css/recovery.css","css/bar-calculator.css","css/nutrition-favorites.css","css/workout-structures.css","css/exercise-library.css","css/exercise-2d.css",
+  "./","index.html","manifest.webmanifest","css/styles.css","css/liftoff.css","css/coach.css","css/navigation.css","css/premium.css","css/start-ranks.css","css/body-forge-avatar-3d.css","css/progress-photos.css","css/progression-hub.css","css/recovery.css","css/bar-calculator.css","css/nutrition-favorites.css","css/workout-structures.css","css/exercise-library.css","css/exercise-2d.css","css/home-dashboard.css",
+  "js/profile-duration-options.js","js/home-dashboard.js","js/start-ranks.js","js/data-safety.js",
   "js/data.js","js/program.js","js/progression.js","js/store.js","js/timer.js","js/ui.js","js/charts.js",
   "js/view-home.js","js/view-program.js","js/view-exercises.js","js/view-session.js","js/view-track.js",
-  "js/view-cardio.js","js/view-profile.js","js/view-forge.js","js/view-liftoff.js","js/view-advanced.js",
+  "js/view-cardio.js","js/view-profile.js","js/view-liftoff.js","js/view-advanced.js",
   "js/view-pro.js","js/stats-insights.js","js/coach.js","js/coach-insights.js","js/exercise-library.js","js/view-seance.js","js/body-forge-ranks.js","js/body-forge-avatar-3d.js","js/progress-photos.js","js/progression-hub.js","js/recovery.js","js/bar-calculator.js","js/nutrition-favorites.js","js/session-enhancements.js","js/workout-structures.js","js/cloud-sync.js","js/coach-3d.js","js/app.js","js/exercise-2d.js",
   "images/exercises/bench-press/start.webp",
   "images/exercises/bench-press/end.webp",
@@ -155,7 +156,12 @@ const FICHIERS = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS.map(f => new Request(f, { cache: 'reload' })))));
+  /* Le code est indispensable ; une illustration manquante ne doit jamais bloquer tout le hors ligne. */
+  e.waitUntil(caches.open(VERSION).then(async c => {
+    const requete = f => new Request(f, { cache: 'reload' });
+    await c.addAll(FICHIERS.filter(f => !f.startsWith('images/')).map(requete));
+    await Promise.allSettled(FICHIERS.filter(f => f.startsWith('images/')).map(f => c.add(requete(f))));
+  }));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()

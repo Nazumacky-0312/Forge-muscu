@@ -3,13 +3,14 @@
   'use strict';
   const FM = root.FM || (root.FM = {});
   const CLE = 'forge-muscu:v1';
+  const CLES_ANNEXES = ['forge-exercise-favorites-v1', 'forge-nutrition-favorites-v1', 'forge-body-rank-settings-v1'];
 
   FM.profilDefaut = () => ({
     prenom: '', objectif: 'muscle', niveau: 'intermediaire', jours: 3, joursSemaine: [1, 3, 5], duree: 45,
     materiel: [...FM.PRESETS.salle.materiel],
     priorites: ['pectoraux', 'epaules', 'avantbras', 'trapezes', 'abdos']
   });
-  FM.reglagesDefaut = () => ({ son: true, ecranEteint: true, vibration: true, notifications: false, ecranAllume: true });
+  FM.reglagesDefaut = () => ({ son: false, ecranEteint: true, vibration: true, notifications: false, ecranAllume: true });
 
   FM.etatInitial = function () {
     const profil = FM.profilDefaut();
@@ -106,7 +107,18 @@
         return false;
       }
     },
-    exporter(etat) { return JSON.stringify(Object.assign({ application: 'forge-muscu', exporteLe: new Date().toISOString() }, etat, { repos: null }), null, 1); },
+    exporter(etat) {
+      const annexes = {};
+      for (const k of CLES_ANNEXES) { try { const v = root.localStorage.getItem(k); if (v !== null) annexes[k] = v; } catch (e) { /* stockage bloqué */ } }
+      return JSON.stringify(Object.assign({ application: 'forge-muscu', exporteLe: new Date().toISOString() }, etat, { repos: null, annexes }), null, 1);
+    },
+    /* Favoris et réglages des rangs, rangés hors de l'état principal. */
+    restaurerAnnexes(texteJson) {
+      try {
+        const a = (JSON.parse(texteJson) || {}).annexes || {};
+        for (const k of CLES_ANNEXES) if (typeof a[k] === 'string' && a[k].length < 1e5) { JSON.parse(a[k]); root.localStorage.setItem(k, a[k]); }
+      } catch (e) { /* annexes absentes ou illisibles : l'état principal reste importé */ }
+    },
     importer(texteJson) {
       let d;
       try { d = JSON.parse(texteJson); } catch (e) { throw new Error('Fichier JSON illisible.'); }

@@ -43,17 +43,15 @@
     const interrupteur = (cle, texte, aide, apres) => h('div', {}, h('label', { class: 'case' }, h('input', { type: 'checkbox', checked: reg[cle], onchange: ev => { reg[cle] = ev.target.checked; app.sauver(); if (apres) apres(); } }), texte), aide ? h('p', { class: 'discret' }, aide) : null);
     const permission = 'Notification' in root ? root.Notification.permission : 'absente';
     vue.append(FM.carte(h('h2', {}, 'Minuteur de repos'),
-      interrupteur('son', 'Son à la fin du repos', null, () => { if (e.repos) FM.timer.armer(); }),
-      interrupteur('ecranEteint', 'Sonner même écran éteint', 'Le repos est lu comme un son (silence puis bips). Cela peut mettre ta musique en pause. Décoche pour garder la musique : le bip n’est alors fiable qu’avec l’écran allumé.', () => { if (e.repos) FM.timer.armer(); }),
       interrupteur('vibration', 'Vibration (écran allumé)'),
       interrupteur('ecranAllume', 'Garder l’écran allumé pendant la séance', null, () => FM.ecran(false)),
-      interrupteur('notifications', 'Notification si l’appli est en arrière-plan', permission === 'denied' ? 'Notifications bloquées : autorise-les dans les réglages du navigateur.' : permission === 'absente' ? 'Ce navigateur ne propose pas les notifications.' : 'Complément du son : le téléphone peut la retarder écran éteint.', async () => {
+      interrupteur('notifications', 'Notification si l’appli est en arrière-plan', permission === 'denied' ? 'Notifications bloquées : autorise-les dans les réglages du navigateur.' : permission === 'absente' ? 'Ce navigateur ne propose pas les notifications.' : 'Le téléphone peut la retarder écran éteint.', async () => {
         if (!reg.notifications) return;
         const r = 'Notification' in root ? await root.Notification.requestPermission() : 'denied';
         if (r !== 'granted') { reg.notifications = false; app.sauver(); FM.toast('Notifications non autorisées.'); }
         app.rendre();
       }),
-      FM.btn('Tester : repos de 10 secondes', () => { FM.timer.demarrer(10, 'Test du minuteur'); FM.toast('Éteins l’écran pour vérifier que tu entends les bips.'); }, 'geant')));
+      FM.btn('Tester : repos de 10 secondes', () => { FM.timer.demarrer(10, 'Test du minuteur'); FM.toast('Repos silencieux de 10 secondes lancé.'); }, 'geant')));
 
     const fichier = h('input', { type: 'file', accept: '.json,application/json', class: 'cache', 'aria-label': 'Fichier de sauvegarde', onchange: async ev => {
       const f = ev.target.files[0];
@@ -61,9 +59,10 @@
       if (!f) return;
       try {
         if (f.size > 10e6) throw new Error('Fichier trop volumineux.');
-        const neuf = FM.store.importer(await f.text());
+        const contenu = await f.text();
+        const neuf = FM.store.importer(contenu);
         FM.confirmer('Remplacer les données ?', `Le fichier contient ${neuf.seances.length} séance(s) et ${neuf.cardio.length} activité(s). Les données actuelles de cet appareil seront remplacées.`, 'Importer', () => {
-          FM.timer.arreter(); app.etat = neuf; brouillon = null; app.sauver(); app.aller('#/accueil'); FM.toast('Données importées.');
+          FM.timer.arreter(); FM.store.restaurerAnnexes(contenu); app.etat = neuf; brouillon = null; app.sauver(); app.aller('#/accueil'); FM.toast('Données importées.');
         }, true);
       } catch (err) { FM.toast(err.message); }
     } });
