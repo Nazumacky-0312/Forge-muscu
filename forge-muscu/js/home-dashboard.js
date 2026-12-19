@@ -28,7 +28,7 @@
     const sets=s=>s.exercices.reduce((n,x)=>n+x.series.filter(y=>y.fait&&y.reps>0).length,0);
     const weeklySets=sessionsWeek.reduce((n,s)=>n+sets(s),0);
     const totalSets=e.seances.reduce((n,s)=>n+sets(s),0);
-    const volume=e.seances.reduce((n,s)=>n+s.exercices.reduce((a,x)=>a+x.series.filter(y=>y.fait&&y.reps>0).reduce((b,y)=>b+(Number(y.kg)||0)*(Number(y.reps)||0),0),0),0);
+    const volume=e.seances.reduce((n,s)=>n+s.exercices.reduce((a,x)=>a+x.series.filter(y=>y.fait&&y.reps>0).reduce((b,y)=>b+FM.volumeSerie(FM.EX[x.exId],y),0),0),0);
     const records=e.seances.reduce((n,s)=>n+FM.nouveauxRecords(e.seances,s).length,0);
     const meals=(e.nutrition||[]).filter(x=>cle(x.date)===today);
     const sum={kcal:0,proteines:0,glucides:0,lipides:0};

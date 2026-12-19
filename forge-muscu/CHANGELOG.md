@@ -1,3 +1,54 @@
+## 18 décembre 2026 — Bibliothèque élargie : 419 exercices animés (v62)
+
+- Nouveau `js/exercices-plus.js` (chargé juste après `data.js`) : 347 exercices de plus, soit toutes les illustrations CC0 de hitmanrepo/open-exercise-illustrations (commit 2786aef) encore inutilisées. Chacun a un nom français, des consignes, des erreurs à éviter, ses muscles, son matériel, son niveau et son animation 2D (départ → fin, ou pose tenue). Les 44 « variantes » du dépôt (image d'un autre exercice) ne sont pas reprises.
+- Ces exercices portent `bib: true` : le générateur de programme ne les choisit pas tout seul (programmes générés identiques à la V3, vérifié sur 27 profils). Ils sont proposés dans Exercices, Ajouter, Séance libre et Remplacer.
+- `FM.alternatives` : après les alternatives et le même mouvement, tous les exercices du même muscle principal (hors échauffement, étirement, cardio).
+- Matériel en plus (Profil) : kettlebell, sangles de suspension, swiss ball / médecine-ball, rouleau de massage, machines cardio, cordes. « Salle complète » les inclut ; les profils existants ne changent pas.
+- `exercise-2d.js` : `ex.asset` prioritaire, cadrage `FM.CADRAGE_PLUS` mesuré automatiquement sur chaque image (athlète entier sur les deux images, marge 5 %), poses tenues `FM.POSES_TENUES_PLUS`. Fiche coach : « position à tenir » pour une pose tenue.
+- Données : rien ne change de format. Copie `forge-muscu:v2:copie-avant-bibliotheque` au premier lancement.
+- Hors ligne : les 634 images en plus sont mises en cache à l'installation (≈20 Mo, sans bloquer l'appli si une image manque). `exercise-2d-smoke` vérifie maintenant 72 + bibliothèque.
+- Cache PWA incrémenté à v62 (v61 = zip de retour V2).
+
+## 18 décembre 2026 — Forge Muscu V3 : progression intelligente et Paramètres (v60)
+
+- Données : toujours la clé `forge-muscu:v2` au format 2, avec des champs en plus (`cycle`, `parametres`, `materielReel`, `plateauxIgnores`, `infoV3`, `decharge` sur une séance, `degressive` sur un exercice du programme). Copie `forge-muscu:v2:copie-avant-v3` au premier lancement. La V2 relit les données enregistrées par la V3 (testé).
+- Cycles : 3 à 6 semaines de travail puis une semaine de décharge automatique (≈60 % des séries, charges −10 %, ne compte pas pour les propositions). Repousser, avancer ou recommencer le cycle ; séance normale possible pendant la décharge. Page `#/cycle` réécrite (« Cycle et plateaux »), bandeau sur l'accueil, carte dans le hub Progression.
+- Plateaux : aucun progrès (charge, répétitions ou temps) depuis 3 séances et 2 semaines. Solutions : changer de variante (programme modifié), nouvelle fourchette de répétitions, repartir à −10 %, ou « Plus tard ».
+- Remplacer en séance : choix « pour cette séance seulement » ou « pour toutes les prochaines séances » (programme modifié). Les exercices personnels du même muscle sont proposés. Le superset est conservé.
+- Séries dégressives et repos-pause : bloc « Finir fort » une fois les séries faites, dégressive prévue dans le programme (case à cocher). Pas de repos avant une dégressive, 15 s avant un repos-pause. Ces séries ne servent pas de référence pour la charge suivante.
+- Charges arrondies au matériel réel : barre + disques (combinaisons réelles), haltères (pas ou liste), machines (écart des plaques). Les hausses, baisses, séances allégées et décharges utilisent ces charges ; en séance, les disques par côté sont affichés.
+- Paramètres (`#/parametres`, roue dentée dans l'en-tête) : 10 thèmes et couleurs libres (principale, fond, texte), taille du texte, animations réduites, minuteur, cycles, plateaux, arrondi, matériel. Le thème réécrit à la volée toutes les couleurs codées en dur des feuilles de style ; le thème d'origine ne modifie rien. Texte toujours lisible (contraste vérifié).
+- `session-enhancements.js` : nouveau type de série « Repos-pause ». 3D, rangs et illustrations 2D suivent la couleur principale.
+- Tests : nouveau `tests/v3-smoke.cjs` (320, 360 et 1365 px, hors ligne, retour V2 si `FORGE_SITE_V2`), fixture `tests/fixtures/sauvegarde-v2.json` produite par la V2 ; `progress-photos-smoke` adapté (11 cartes du hub Progression).
+- Cache PWA incrémenté à v60.
+
+## 16 décembre 2026 — Sans Supabase (v59)
+
+- Supabase retiré pour qu'aucun service ne puisse mettre l'application en pause. L'application ne contacte plus aucun serveur de données : tout reste sur l'appareil (localStorage + photos dans IndexedDB).
+- Nouvelle « Sauvegarde complète » dans Profil (`js/sauvegarde-complete.js`) : un seul fichier JSON avec séances, programme, réglages ET photos. Sur téléphone, « Envoyer » ouvre le partage Android (Google Drive, e-mail…) ; sinon téléchargement. Restauration : copie de sécurité de l'état actuel gardée, photos seulement ajoutées (jamais supprimées). Le fichier reste lisible par « Importer un fichier JSON » (sans les photos).
+- Photos de progression : synchronisation cloud remplacée par un bouton « Créer une sauvegarde complète ». Les anciennes fiches photo jamais téléchargées sur l'appareil sont gardées et signalées.
+- `js/cloud-sync.js` n'est plus chargé ; l'ancien classement en ligne Body Forge (déjà remplacé par `js/body-forge-ranks.js`) est retiré de `js/start-ranks.js`.
+- Tests : nouveau `tests/sauvegarde-complete-smoke.cjs` ; `seance-smoke` et `progress-photos-smoke` adaptés.
+- Cache PWA incrémenté à v59.
+
+## 16 décembre 2026 — Forge Muscu V2
+
+- Données : nouvelle clé `forge-muscu:v2`. Reprise automatique des données V1 au premier lancement, avec contrôle des comptes (séances, cardio, mesures, repas). La clé `forge-muscu:v1` n'est jamais modifiée ; copie supplémentaire `forge-muscu:v1:copie-avant-v2`.
+- Retour arrière : export au format V1 (Profil) et retour aux données V1 de l'appareil (l'état V2 est gardé en copie).
+- Calculs corrigés : deux haltères comptés ×2, exercices unilatéraux ×2 (sauf série notée sur un seul côté), exercices au temps exclus des kilos et du 1RM, échauffements exclus.
+- Programme : répartition des séries selon des cibles hebdomadaires par muscle et la durée ; mollets jamais à 0 ; poly 3 séries de départ.
+- Nouveautés : exercices personnels, séance libre, séance allégée, ajout d'exercice en séance, analyses d'équilibre, objectifs, mobilité guidée, calendrier .ics, disques mémorisés, page Nouveautés.
+- Tests : `tests/v2-smoke.cjs` (320, 360 et 1365 px) ; tests existants adaptés à la clé V2, au programme équilibré et aux 10 cartes du hub Progression.
+- Animations 2D recadrées : chaque illustration est cadrée sur la zone mesurée de l'athlète (départ et fin compris) et affichée entière, sans tête ni pieds coupés, sur les fiches, la liste des exercices, le programme, la séance et le coach. Les fiches prennent la forme de l'illustration (large ou haute).
+- Correction : les vignettes du programme montraient un coin de l'image ; elles sont agrandies (84 × 76 px) et cadrées.
+- 5 exercices passent d'une ancienne illustration à une vraie démonstration : planche, planche latérale, suspension (pose tenue, image fixe sans bouton Pause), pompes piquées et rowing inversé (images dédiées). Shrugs élastique : illustration poulie, la plus proche.
+- Texte corrigé sous la démonstration : « 2D » au lieu de « 3D ».
+- Cache PWA incrémenté à v56.
+- Body Forge 3D : un clic sur le corps donne le muscle précis et non plus le groupe (biceps ou triceps au lieu de « bras », deltoïde antérieur/latéral/postérieur, pectoral haut/milieu/bas, trapèze supérieur/moyen/inférieur, grand droit ou obliques, vastes et droit fémoral, biceps fémoral ou semi-tendineux, gastrocnémiens ou soléaire, etc.). Le muscle touché s'allume en jaune pâle, avec son rôle et le groupe suivi dans l'app ; les muscles sans rang (dentelé, rhomboïdes, tibial…) le disent clairement. Nouveau fichier `js/body-forge-zones.js`.
+- Cache PWA incrémenté à v57.
+- Body Forge 3D : le moteur 3D (three.js 0.160.0, MIT) et les deux modèles anatomiques (open-anatomy-3d, CC BY 4.0) sont maintenant fournis avec l'appli (`vendor/`, `models/`). Le modèle ne dépend plus d'un CDN extérieur : fini l'erreur « Le modèle anatomique n'a pas pu être chargé » quand le CDN est bloqué ou lent, et il marche hors ligne après la première visite. Le CDN reste en secours.
+- Cache PWA incrémenté à v58.
+
 ## 2 décembre 2026 — Fiabilisation des animations 2D et du mode hors ligne
 
 - Le service worker précharge les 72 paires CC0 associées aux correspondances d'exercices (144 images WebP), au lieu de ne précacher qu'un sous-ensemble.

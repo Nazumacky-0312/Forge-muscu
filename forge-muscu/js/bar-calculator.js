@@ -11,7 +11,8 @@
     if(text!==undefined)node.textContent=text;
     return node;
   };
-  function renderBarCalculator(){
+  function renderBarCalculator(app){
+    const memo=app&&app.etat&&app.etat.disques;
     const page=el('div','forge-page forge-bar-calculator');
     const header=el('header','forge-bar-header');
     header.append(el('p','surtitre','OUTIL DE SÉANCE'),el('h1','','Calculateur de barre'));
@@ -69,6 +70,11 @@
       if(difference>0.01)result.append(el('small','forge-bar-warning','Il manque '+difference.toLocaleString('fr-FR')+' kg au total avec les disques sélectionnés.'));
       else result.append(el('small','forge-bar-success','Même combinaison à gauche et à droite.'));
     }
+    /* V2 : barre et disques cochés sont mémorisés avec tes données. */
+    if(memo){bar.value=String(memo.barre);checks.forEach(input=>{input.checked=memo.disques.includes(Number(input.value));});}
+    const memoriser=()=>{if(!app||!app.etat)return;app.etat.disques={barre:Number(bar.value),disques:checks.filter(i=>i.checked).map(i=>Number(i.value))};app.sauver();};
+    bar.addEventListener('change',memoriser);
+    checks.forEach(input=>input.addEventListener('change',memoriser));
     form.addEventListener('submit',compute);
     target.addEventListener('input',compute);
     bar.addEventListener('change',compute);
@@ -79,7 +85,7 @@
     return page;
   }
   FM.vues.pro=function(app,sub){
-    if(sub==='barre')return renderBarCalculator();
+    if(sub==='barre')return renderBarCalculator(app);
     const view=original(app,sub);
     if(!sub||sub==='home'){
       const link=el('a','forge-bar-home-link');

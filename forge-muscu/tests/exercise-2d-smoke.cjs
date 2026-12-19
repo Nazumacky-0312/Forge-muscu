@@ -12,15 +12,17 @@ const idKeys = idPairs.map(match => match[1]);
 const duplicateIds = idKeys.filter((id, index) => idKeys.indexOf(id) !== index);
 if (duplicateIds.length) throw new Error('Correspondances 2D dupliquées : ' + [...new Set(duplicateIds)].join(', '));
 const mappedSlugs = [...new Set(idPairs.map(match => match[2]).concat([...nameBlock.matchAll(/, '([^']+)'/g)].map(match => match[1])))];
-const intentionalFallbacks = new Set(['plank', 'dead-hang']);
-const missingAssets = mappedSlugs.filter(slug => !intentionalFallbacks.has(slug) &&
-  (!fs.existsSync(path.join(root, 'images', 'exercises', slug, 'start.webp')) ||
-   !fs.existsSync(path.join(root, 'images', 'exercises', slug, 'end.webp'))));
+/* V2 : les poses tenues (planche, planche latérale, suspension) n'ont qu'une image hold.webp. */
+const holdSlugs = new Set(['plank', 'side-plank', 'dead-hang']);
+const intentionalFallbacks = new Set();
+const framesOf = slug => holdSlugs.has(slug) ? ['hold'] : ['start', 'end'];
+const missingAssets = mappedSlugs.filter(slug => framesOf(slug).some(frame =>
+  !fs.existsSync(path.join(root, 'images', 'exercises', slug, frame + '.webp'))));
 if (missingAssets.length) throw new Error('Correspondances 2D sans paire d’images : ' + missingAssets.join(', '));
 const serviceWorkerSource = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const offlineAssets = new Set([...serviceWorkerSource.matchAll(/"(images\/exercises\/[^"]+\.webp)"/g)].map(match => match[1]));
 const missingOfflineAssets = mappedSlugs.filter(slug => !intentionalFallbacks.has(slug) &&
-  ['start', 'end'].some(frame => !offlineAssets.has('images/exercises/' + slug + '/' + frame + '.webp')));
+  framesOf(slug).some(frame => !offlineAssets.has('images/exercises/' + slug + '/' + frame + '.webp')));
 if (missingOfflineAssets.length) throw new Error('Correspondances 2D absentes du cache hors ligne : ' + missingOfflineAssets.join(', '));
 
 (async () => {
@@ -83,7 +85,8 @@ if (missingOfflineAssets.length) throw new Error('Correspondances 2D absentes du
           if (source === 'vector-fallback') vectorFallbacks.push({ id: ex.id, name: ex.nom });
           if (source === 'cc0-2d-frames') {
             const frames = [...visual.querySelectorAll('.forge-exercise-2d-stage img')];
-            if (frames.length !== 2 || frames.some(image => !image.complete || image.naturalWidth === 0)) {
+            const attendu = visual.classList.contains('forge-exercise-2d-tenue') ? 1 : 2;
+            if (frames.length !== attendu || frames.some(image => !image.complete || image.naturalWidth === 0)) {
               imageFailures.push({ id: ex.id, name: ex.nom, frames: frames.map(image => ({ src: image.getAttribute('src'), loaded: image.complete, width: image.naturalWidth })) });
             }
           }
@@ -98,7 +101,8 @@ if (missingOfflineAssets.length) throw new Error('Correspondances 2D absentes du
           imageFailures,
           loadedFrames: images.filter(image => image.complete && image.naturalWidth > 0).length,
           framePaths: images.map(image => image.getAttribute('src').replace(/^\.\//, '')),
-          expectedFrames: 134
+          expectedFrames: visuals.reduce((n, { visual }) => n + (visual.classList.contains('forge-exercise-2d-tenue') ? 1 : 2), 0),
+          bibliotheque: exercises.filter(ex => ex.bib).length
         };
       });
       const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
@@ -107,8 +111,9 @@ if (missingOfflineAssets.length) throw new Error('Correspondances 2D absentes du
       coverage.uncachedFrames = uncachedFrames;
       if (uncachedFrames.length) throw new Error('Images 2D absentes du cache hors ligne : ' + uncachedFrames.join(', '));
       console.log('Couverture 2D ' + viewport.name + ' : ' + JSON.stringify(coverage));
-      if (coverage.total !== 72 || coverage.covered !== 72 || coverage.sources['cc0-2d-frames'] !== 67 ||
-          coverage.sources['legacy-2d'] !== 5 || coverage.vectorFallbacks.length || coverage.imageFailures.length ||
+      // 72 exercices d'origine + la bibliothèque élargie (js/exercices-plus.js), tous en illustrations CC0.
+      if (coverage.total < 400 || coverage.total - coverage.bibliotheque !== 72 || coverage.covered !== coverage.total || coverage.sources['cc0-2d-frames'] !== coverage.total ||
+          coverage.sources['legacy-2d'] || coverage.vectorFallbacks.length || coverage.imageFailures.length ||
           coverage.loadedFrames !== coverage.expectedFrames) {
         throw new Error('Animations 2D incomplètes ou images non chargées : ' + JSON.stringify(coverage));
       }
@@ -137,13 +142,20 @@ if (missingOfflineAssets.length) throw new Error('Correspondances 2D absentes du
           };
         };
         const modern = checkControls(window.FM.EXERCICES[0]);
-        const legacyExercise = window.FM.EXERCICES.find(ex =>
-          window.FM.animationExercice(ex, true)?.classList.contains('forge-exercise-2d-legacy')
-        );
-        const legacy = legacyExercise ? checkControls(legacyExercise) : null;
-        return { modern, legacy };
+        /* V2 : les poses tenues (planche, suspension) ont une seule image fixe,
+           donc aucun bouton Pause inutile ne doit être visible. */
+        const tenue = window.FM.animationExercice(window.FM.EX.planche, false);
+        const hold = {
+          tenue: tenue.classList.contains('forge-exercise-2d-tenue'),
+          frames: tenue.querySelectorAll('.forge-exercise-2d-stage img').length,
+          controlsHidden: !!tenue.querySelector('.forge-exercise-2d-controls')?.hidden
+        };
+        return { modern, hold };
       });
-      for (const [kind, detail] of Object.entries(details)) {
+      if (!details.hold.tenue || details.hold.frames !== 1 || !details.hold.controlsHidden) {
+        throw new Error('Pose tenue 2D incorrecte : ' + JSON.stringify(details.hold));
+      }
+      for (const [kind, detail] of Object.entries({ modern: details.modern })) {
         if (!detail || !detail.hasStage || !detail.hasControls ||
             detail.groupLabel !== 'Commandes de l’animation 2D' ||
             detail.touchTarget < 44 ||
@@ -151,7 +163,7 @@ if (missingOfflineAssets.length) throw new Error('Correspondances 2D absentes du
           throw new Error('Commandes 2D ' + kind + ' incomplètes ou inaccessibles : ' + JSON.stringify(detail));
         }
       }
-      if (details.legacy?.source !== 'legacy' || details.modern.source !== 'cc0') {
+      if (details.modern.source !== 'cc0') {
         throw new Error('Les deux familles de commandes 2D ne sont pas testées : ' + JSON.stringify(details));
       }
       await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -170,6 +182,15 @@ if (missingOfflineAssets.length) throw new Error('Correspondances 2D absentes du
       await first.waitFor();
       const box = await first.boundingBox();
       if (!box || box.width > viewport.width) throw new Error('La vignette 2D déborde sur ' + viewport.name);
+      /* Cadrage : chaque vignette affiche toute la zone mesurée de l'athlète, sans la couper. */
+      const cadrage = await page.evaluate(() => [...document.querySelectorAll('.forge-library-row .forge-exercise-2d')].slice(0, 12).map(v => {
+        const stage = v.querySelector('.forge-exercise-2d-stage').getBoundingClientRect();
+        const fen = v.querySelector('.forge-2d-fenetre');
+        const r = fen ? fen.getBoundingClientRect() : null;
+        return { id: v.dataset.exerciseId, mesure: fen?.dataset.cadre, dedans: !!r && r.width > 20 && r.height > 20 && r.left >= stage.left - 0.5 && r.right <= stage.right + 0.5 && r.top >= stage.top - 0.5 && r.bottom <= stage.bottom + 0.5 };
+      }));
+      const malCadrees = cadrage.filter(c => c.mesure !== 'mesure' || !c.dedans);
+      if (malCadrees.length) throw new Error('Vignettes 2D mal cadrées : ' + JSON.stringify(malCadrees));
       await context.close();
     }
     if (errors.length) throw new Error(errors.join('\n'));

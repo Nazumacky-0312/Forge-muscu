@@ -1,4 +1,5 @@
-/* Photos de progression : stockage local IndexedDB et synchronisation privée Supabase. */
+/* Photos de progression : stockage local IndexedDB, sans aucun service en ligne.
+   La sauvegarde passe par le fichier « sauvegarde complète » (js/sauvegarde-complete.js). */
 (function(root){
   'use strict';
   const FM=root.FM;
@@ -6,8 +7,6 @@
 
   const DB_NAME='forge-muscu-media-v1';
   const STORE='photos';
-  const BUCKET='forge-progress-photos';
-  const TABLE='forge_progress_photos';
   const MAX_BYTES=15*1024*1024;
   const MAX_DIMENSION=1600;
   let activeUrls=[];
@@ -102,102 +101,29 @@
     if(blob.size>MAX_BYTES)throw new Error('La photo reste trop volumineuse après compression (maximum 15 Mo).');
     return blob;
   }
-  async function cloudSession(){
-    if(!root.ForgeCloud||typeof root.ForgeCloud.getSession!=='function')return {client:null,user:null,error:'Le service cloud n’est pas initialisé.'};
-    return root.ForgeCloud.getSession();
-  }
-  async function uploadPhoto(photo,client,user){
-    if(!photo.blob||!user)throw new Error('Photo ou compte manquant.');
-    const existing=await client.from(TABLE).select('path').eq('id',photo.id).maybeSingle();
-    if(existing.error)throw existing.error;
-    if(existing.data){
-      photo.cloudPath=existing.data.path;
-      photo.cloudUserId=user.id;
-      photo.syncedAt=Date.now();
-      await putPhoto(photo);
-      return;
-    }
-    const extension=photo.blob.type==='image/png'?'png':photo.blob.type==='image/jpeg'?'jpg':'webp';
-    const path=user.id+'/'+photo.date+'/'+photo.id+'.'+extension;
-    const upload=await client.storage.from(BUCKET).upload(path,photo.blob,{
-      contentType:photo.blob.type||'image/webp',
-      cacheControl:'3600',
-      upsert:false
-    });
-    if(upload.error)throw upload.error;
-    const inserted=await client.from(TABLE).insert({
-      id:photo.id,
-      user_id:user.id,
-      path:path,
-      taken_at:photo.date,
-      pose:photo.pose,
-      note:photo.note||''
-    });
-    if(inserted.error){
-      await client.storage.from(BUCKET).remove([path]);
-      throw inserted.error;
-    }
-    photo.cloudPath=path;
-    photo.cloudUserId=user.id;
-    photo.syncedAt=Date.now();
-    await putPhoto(photo);
-  }
-  async function syncPhotos(status,render){
-    if(!root.navigator.onLine){status.textContent='Hors ligne : tes photos restent disponibles sur cet appareil. La synchronisation attendra le retour du réseau.';return;}
-    const cloud=await cloudSession();
-    if(!cloud.client||!cloud.user){
-      status.textContent=cloud.error||'Connecte-toi depuis Profil pour synchroniser tes photos en privé. Les photos locales restent disponibles.';
-      return;
-    }
-    status.textContent='Synchronisation des photos…';
-    const local=await getPhotos();
-    for(const photo of local){
-      if(photo.blob&&!photo.cloudPath)await uploadPhoto(photo,cloud.client,cloud.user);
-    }
-    const result=await cloud.client.from(TABLE)
-      .select('id,path,taken_at,pose,note,created_at')
-      .eq('user_id',cloud.user.id)
-      .order('taken_at',{ascending:false})
-      .limit(100);
-    if(result.error)throw result.error;
-    const current=await getPhotos();
-    let downloadedForOffline=0;
-    for(const remote of (result.data||[])){
-      const existing=current.find(photo=>photo.id===remote.id);
-      let blob=existing&&existing.blob?existing.blob:null;
-      if(!blob&&downloadedForOffline<10){
-        try{
-          const downloaded=await cloud.client.storage.from(BUCKET).download(remote.path);
-          if(!downloaded.error&&downloaded.data){blob=downloaded.data;downloadedForOffline++;}
-        }catch(_){}
+  /* Accès pour la sauvegarde complète : lire toutes les photos, ajouter celles qui manquent (jamais d'écrasement). */
+  FM.photosProgression=Object.freeze({
+    lister:getPhotos,
+    async ajouterManquantes(photos){
+      const actuelles=new Set((await getPhotos()).filter(p=>p.blob).map(p=>p.id));
+      let ajoutees=0;
+      for(const photo of photos){
+        if(!photo||!photo.id||!photo.blob||actuelles.has(photo.id))continue;
+        await putPhoto(photo);actuelles.add(photo.id);ajoutees++;
       }
-      await putPhoto({
-        ...(existing||{}),
-        id:remote.id,
-        date:remote.taken_at,
-        pose:remote.pose,
-        note:remote.note||'',
-        blob,
-        cloudPath:remote.path,
-        cloudUserId:cloud.user.id,
-        createdAt:(existing&&existing.createdAt)||remote.created_at
-      });
+      return ajoutees;
     }
-    status.textContent=(result.data||[]).length+' photo(s) dans ton espace privé. Les fichiers de cet appareil sont conservés localement.';
-    if(render)await render(cloud);
-  }
-  async function signedUrl(client,path){
-    const result=await client.storage.from(BUCKET).createSignedUrl(path,900);
-    if(result.error)throw result.error;
-    return result.data.signedUrl;
-  }
-  async function renderGallery(gallery,status,cloud){
+  });
+  async function renderGallery(gallery,status){
     const token=++refreshToken;
     activeUrls.forEach(url=>root.URL.revokeObjectURL(url));
     activeUrls=[];
     gallery.replaceChildren();
-    let photos=await getPhotos();
-    photos=photos.filter(photo=>photo.blob|| (cloud&&cloud.user&&photo.cloudUserId===cloud.user.id&&photo.cloudPath));
+    const toutes=await getPhotos();
+    const photos=toutes.filter(photo=>photo.blob);
+    /* Anciennes fiches de l'ex-cloud dont l'image n'a jamais été téléchargée ici : on les garde, on le signale. */
+    const absentes=toutes.length-photos.length;
+    if(absentes)gallery.append(node('p','discret forge-progress-photos-missing',absentes+' ancienne(s) photo(s) n’ont jamais été téléchargées sur cet appareil. Si tu as une sauvegarde complète qui les contient, restaure-la depuis Profil.'));
     photos.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(new Date(b.createdAt||0).getTime()-new Date(a.createdAt||0).getTime()));
     if(!photos.length){
       gallery.append(node('p','forge-progress-photos-empty','Aucune photo pour le moment. Ajoute une photo de face, de profil ou de dos pour commencer ton suivi.'));
@@ -213,18 +139,15 @@
       if(photo.blob){
         src=root.URL.createObjectURL(photo.blob);
         activeUrls.push(src);
-      }else if(cloud&&cloud.client&&photo.cloudPath){
-        try{src=await signedUrl(cloud.client,photo.cloudPath);}catch(error){status.textContent='Lecture d’une photo distante impossible : '+error.message;}
       }
-      if(src)image.src=src;
-      else image.alt='Photo privée indisponible. Connecte-toi pour la charger.';
+      image.src=src;
       const info=node('div','forge-progress-photo-info');
       const poseLabel={face:'Face',profil:'Profil',dos:'Dos'}[photo.pose]||'Photo';
       info.append(node('strong','',poseLabel),node('span','',photo.date||'Date inconnue'));
       if(photo.note)info.append(node('p','',photo.note));
-      info.append(node('small',photo.cloudPath?'forge-progress-photo-synced':'forge-progress-photo-local',photo.cloudPath?'Synchronisée en privé':'Sur cet appareil · à synchroniser'));
+      info.append(node('small','forge-progress-photo-local','Sur cet appareil'));
       const actions=node('div','forge-progress-photo-actions');
-      if(photo.blob){
+      {
         const download=node('a','btn petit','Télécharger');
         download.href=src;
         const extension=photo.blob.type==='image/png'?'png':photo.blob.type==='image/jpeg'?'jpg':'webp';
@@ -233,33 +156,24 @@
       }
       const remove=node('button','btn petit danger','Supprimer');
       remove.type='button';
-      remove.addEventListener('click',()=>FM.confirmer('Supprimer cette photo ?',photo.cloudPath?'La photo sera supprimée de ton espace privé et de cet appareil.':'La photo sera supprimée de cet appareil.','Supprimer',()=>deletePhoto(photo,status,gallery,cloud),true));
+      remove.addEventListener('click',()=>FM.confirmer('Supprimer cette photo ?','La photo sera supprimée de cet appareil. Pense à garder une sauvegarde complète.','Supprimer',()=>deletePhoto(photo,status,gallery),true));
       actions.append(remove);
       card.append(image,info,actions);
       gallery.append(card);
     }
   }
-  async function deletePhoto(photo,status,gallery,cloud){
+  async function deletePhoto(photo,status,gallery){
     try{
-      if(photo.cloudPath){
-        if(!root.navigator.onLine)throw new Error('Une connexion est nécessaire pour supprimer une photo synchronisée.');
-        const active=cloud&&cloud.user?cloud:await cloudSession();
-        if(!active.client||!active.user||active.user.id!==photo.cloudUserId)throw new Error('Connecte-toi au compte qui possède cette photo pour la supprimer du cloud.');
-        const removed=await active.client.storage.from(BUCKET).remove([photo.cloudPath]);
-        if(removed.error)throw removed.error;
-        const row=await active.client.from(TABLE).delete().eq('id',photo.id).eq('user_id',active.user.id);
-        if(row.error)throw row.error;
-      }
       await removeLocal(photo.id);
       status.textContent='Photo supprimée.';
-      await renderGallery(gallery,status,cloud);
+      await renderGallery(gallery,status);
     }catch(error){status.textContent='Suppression impossible : '+error.message;}
   }
   function buildSection(){
     const section=node('section','carte forge-progress-photos');
     section.append(node('p','surtitre','SUIVI VISUEL'),node('h2','','Photos de progression'));
-    section.append(node('p','discret','Compare ton évolution dans le temps. Les photos restent privées : elles sont conservées sur cet appareil et peuvent être synchronisées dans ton espace Supabase personnel. Elles ne sont pas incluses dans l’export JSON des séances ; tu peux télécharger chaque photo individuellement.'));
-    const status=node('p','forge-progress-photos-status','Les photos seront enregistrées localement. La synchronisation cloud est facultative.');
+    section.append(node('p','discret','Compare ton évolution dans le temps. Les photos restent privées : elles sont conservées uniquement sur cet appareil, sans aucun service en ligne. Pour les mettre à l’abri (Google Drive, ordinateur…), crée une sauvegarde complète : elle contient tes séances et tes photos.'));
+    const status=node('p','forge-progress-photos-status','Les photos sont enregistrées sur cet appareil.');
     status.setAttribute('role','status');
     status.setAttribute('aria-live','polite');
     const form=node('form','forge-progress-photo-form');
@@ -285,17 +199,18 @@
     add.type='submit';
     form.append(dateLabel,poseLabel,noteLabel,fileLabel,add);
     const toolbar=node('div','forge-progress-photos-toolbar');
-    const sync=node('button','btn','Synchroniser avec mon compte');
-    sync.type='button';
+    const sauvegarde=node('button','btn','Créer une sauvegarde complète');
+    sauvegarde.type='button';
     const profile=node('a','btn petit','Ouvrir Profil');
     profile.href='#/profil';
-    toolbar.append(sync,profile);
+    toolbar.append(sauvegarde,profile);
     const gallery=node('div','forge-progress-photos-grid');
-    sync.addEventListener('click',async()=>{
-      sync.disabled=true;
-      try{await syncPhotos(status,cloud=>renderGallery(gallery,status,cloud));}
-      catch(error){status.textContent='Synchronisation impossible : '+error.message;}
-      finally{sync.disabled=false;}
+    sauvegarde.addEventListener('click',async()=>{
+      if(!FM.sauvegardeComplete){status.textContent='Sauvegarde complète indisponible : recharge l’application.';return;}
+      sauvegarde.disabled=true;
+      try{status.textContent=await FM.sauvegardeComplete.creer(FM.app);}
+      catch(error){status.textContent='Sauvegarde impossible : '+error.message;}
+      finally{sauvegarde.disabled=false;}
     });
     form.addEventListener('submit',async event=>{
       event.preventDefault();
@@ -313,32 +228,18 @@
           pose:pose.value,
           note:note.value.trim(),
           blob,
-          cloudPath:null,
-          cloudUserId:null,
           createdAt:Date.now()
         };
         await putPhoto(photo);
         file.value='';
         note.value='';
         status.textContent='Photo enregistrée sur cet appareil.';
-        const user=root.ForgeCloud&&root.ForgeCloud.getUser?root.ForgeCloud.getUser():null;
-        if(user&&root.navigator.onLine){
-          try{
-            const cloud=await cloudSession();
-            if(cloud.client&&cloud.user)await uploadPhoto(photo,cloud.client,cloud.user);
-            status.textContent='Photo enregistrée et synchronisée en privé.';
-            await renderGallery(gallery,status,cloud);
-          }catch(error){status.textContent='Photo conservée localement. Synchronisation en attente : '+error.message;await renderGallery(gallery,status,null);}
-        }else await renderGallery(gallery,status,null);
+        await renderGallery(gallery,status);
       }catch(error){status.textContent='Enregistrement impossible : '+error.message;}
       finally{add.disabled=false;}
     });
     section.append(form,status,toolbar,gallery);
-    if(root.ForgeCloud&&root.ForgeCloud.getUser&&root.ForgeCloud.getUser()&&root.navigator.onLine){
-      Promise.resolve().then(()=>syncPhotos(status,cloud=>renderGallery(gallery,status,cloud))).catch(error=>{status.textContent='Synchronisation des photos impossible : '+error.message;});
-    }else{
-      renderGallery(gallery,status,null).catch(error=>{status.textContent='Lecture des photos impossible : '+error.message;});
-    }
+    renderGallery(gallery,status).catch(error=>{status.textContent='Lecture des photos impossible : '+error.message;});
     return section;
   }
 

@@ -8,6 +8,8 @@
   app.sauver = () => FM.store.sauver(app.etat);
 
   app.rendre = function () {
+    /* Exercices personnels : toujours alignés sur l'état affiché (après import, récupération ou cloud). */
+    if (app.etat && FM.enregistrerExosPerso) FM.enregistrerExosPerso(app.etat.exosPerso || []);
     const [nom, ...reste] = location.hash.replace(/^#\//, '').split('/');
     const vue = Object.prototype.hasOwnProperty.call(FM.vues, nom) ? nom : 'accueil';
     const main = document.getElementById('vue');
@@ -100,7 +102,14 @@
     app.etat = FM.store.charger();
     /* Désactivation permanente du son du minuteur, y compris pour les anciens profils. */
     if (app.etat.reglages) app.etat.reglages.son = false;
-    FM.store.avertir = FM.toast;
+    /* Échec d'enregistrement : prévenir clairement une fois, puis par message court. */
+    let averti = false;
+    FM.store.avertir = message => {
+      if (averti) return FM.toast(message);
+      averti = true;
+      FM.modale('Enregistrement impossible', [h('p', {}, message), h('p', { class: 'discret' }, 'Tes données déjà enregistrées ne sont pas effacées. Exporte une copie depuis Profil, puis libère de l’espace (photos, autres sites).')],
+        [{ texte: 'Exporter maintenant', classe: 'primaire', action: () => { app.exporter(); } }, { texte: 'Fermer' }]);
+    };
     FM.timer.init(app);
     const barre = document.getElementById('repos');
     const actions = { moins: () => FM.timer.ajuster(-15), plus: () => FM.timer.ajuster(15), passer: () => FM.timer.arreter(), son: () => { FM.timer.armer(); app.rafraichirRepos(); } };

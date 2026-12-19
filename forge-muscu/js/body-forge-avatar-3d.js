@@ -1,26 +1,31 @@
 /* Body Forge — vrai atlas musculaire 3D Open Anatomy, homme et femme. */
 let THREE, GLTFLoader, MeshoptDecoder;
+/* Le moteur et les modèles sont fournis avec l'appli (dossiers vendor/ et models/) : ils
+   ne dépendent plus d'un CDN, marchent hors ligne après une première visite et dans l'aperçu.
+   Les CDN restent une solution de secours si un fichier local manque. */
+const LOCAL_ENGINE=new URL('../vendor/three-0.160.0/',import.meta.url).href;
+const LOCAL_MODELS=new URL('../models/open-anatomy/',import.meta.url).href;
+const ENGINE_SOURCES={
+  local:[LOCAL_ENGINE+'three.module.min.js',LOCAL_ENGINE+'GLTFLoader.js',LOCAL_ENGINE+'meshopt_decoder.module.js'],
+  esm:['https://esm.sh/three@0.160.0','https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js','https://esm.sh/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js'],
+  jsdelivr:['https://cdn.jsdelivr.net/npm/three@0.160.0/+esm','https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js/+esm','https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js/+esm']
+};
 async function loadEngine(base) {
-  const [three, loader, meshopt] = await Promise.all([
-    import(base === 'esm' ? 'https://esm.sh/three@0.160.0' : 'https://cdn.jsdelivr.net/npm/three@0.160.0/+esm'),
-    import(base === 'esm' ? 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js' : 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js/+esm'),
-    import(base === 'esm' ? 'https://esm.sh/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js' : 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js/+esm')
-  ]);
+  const [three, loader, meshopt] = await Promise.all(ENGINE_SOURCES[base].map(url=>import(url)));
   THREE = three;
   GLTFLoader = loader.GLTFLoader;
   MeshoptDecoder = meshopt.MeshoptDecoder;
 }
-try {
-  await loadEngine('esm');
-} catch (primaryError) {
-  try { await loadEngine('jsdelivr'); }
-  catch (secondaryError) {
-    console.warn('Forge Muscu — moteur 3D indisponible, le bodygraph de secours reste actif.', secondaryError || primaryError);
-    window.dispatchEvent(new CustomEvent('forge-avatar-error', {detail:'Le moteur 3D ne s’est pas chargé. Le bodygraph de secours reste disponible.'}));
-  }
+let engineError=null;
+for(const base of ['local','esm','jsdelivr']){
+  try{await loadEngine(base);engineError=null;break;}catch(error){engineError=engineError||error;}
+}
+if(engineError){
+  console.warn('Forge Muscu — moteur 3D indisponible, le bodygraph de secours reste actif.', engineError);
+  window.dispatchEvent(new CustomEvent('forge-avatar-error', {detail:'Le moteur 3D ne s’est pas chargé. Le bodygraph de secours reste disponible.'}));
 }
 
-const ACTIVE_MUSCLE_COLOR='#c5f36b';
+const activeMuscleColor=()=>(window.FM&&window.FM.couleurAccent)||'#c5f36b';
 const BASE_COLOR='#788792';
 const SKIN_COLOR='#c3cbd2';
 const STUDIO_ACCENT='#b8c5ce';
@@ -39,6 +44,55 @@ const MUSCLE_GROUP={
   trapezius_l:'traps', trapezius_r:'traps',
   upper_arm_muscles_l:'upperarms', upper_arm_muscles_r:'upperarms'
 };
+/* V2 : chaque maillage est découpé en muscles précis (js/body-forge-zones.js). */
+const SELECT_COLOR='#fff2a8';
+const ZONES=()=>window.ForgeMuscleZones||null;
+const ZKEYS=()=>Object.keys(ZONES()?.MUSCLES||{});
+function isMuscleOwner(name){return Object.prototype.hasOwnProperty.call(MUSCLE_GROUP,name)||!!ZONES()?.connu(name);}
+function zoneGroup(key){return ZONES()?.MUSCLES[key]?.groupe||'';}
+function zoneColor(key,ranks,selected){
+  if(selected&&key===selected)return SELECT_COLOR;
+  const group=zoneGroup(key);
+  return group&&(ranks[group]??-1)>=0?activeMuscleColor():BASE_COLOR;
+}
+/* Calcule une fois, pour chaque sommet, le muscle précis auquel il appartient. */
+function buildZones(model){
+  const Z=ZONES();if(!Z)return;
+  const keys=ZKEYS();model.updateMatrixWorld(true);
+  const P=new THREE.Vector3(),N=new THREE.Vector3(),nm=new THREE.Matrix3();
+  model.traverse(node=>{
+    if(!node.isMesh||!node.userData.forgeOwner)return;
+    const owner=node.userData.forgeOwner;
+    if(!owner.userData.zoneBox)owner.userData.zoneBox=new THREE.Box3().setFromObject(owner);
+    const box=owner.userData.zoneBox;
+    node.geometry=node.geometry.clone();
+    const pos=node.geometry.attributes.position,nor=node.geometry.attributes.normal;
+    nm.getNormalMatrix(node.matrixWorld);
+    const zones=new Uint8Array(pos.count);
+    for(let i=0;i<pos.count;i++){
+      P.fromBufferAttribute(pos,i).applyMatrix4(node.matrixWorld);
+      if(nor)N.fromBufferAttribute(nor,i).applyMatrix3(nm).normalize();else N.set(0,0,1);
+      const k=keys.indexOf(Z.zone(owner.name,P,N,box));
+      zones[i]=k<0?255:k;
+    }
+    node.userData.forgeZones=zones;
+    node.geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(pos.count*3),3));
+  });
+}
+function paintZones(model,ranks,selected){
+  const keys=ZKEYS();const cache=new Map();const c=new THREE.Color();
+  model.traverse(node=>{
+    const zones=node.userData?.forgeZones;if(!zones)return;
+    const col=node.geometry.attributes.color;
+    for(let i=0;i<zones.length;i++){
+      const key=keys[zones[i]]||'';
+      let rgb=cache.get(key);
+      if(!rgb){c.set(zoneColor(key,ranks,selected));rgb=[c.r,c.g,c.b];cache.set(key,rgb);}
+      col.setXYZ(i,rgb[0],rgb[1],rgb[2]);
+    }
+    col.needsUpdate=true;
+  });
+}
 const loader=GLTFLoader?new GLTFLoader():null;
 if(loader)loader.setMeshoptDecoder(MeshoptDecoder);
 const modelCache=new Map();
@@ -46,8 +100,10 @@ async function getModel(sex,onProgress){
   const key=sex==='f'?'female':'male';
   if(!loader)throw new Error('Moteur 3D indisponible hors ligne.');
   if(modelCache.has(key))return modelCache.get(key);
-  const url='https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/anatomy-'+key+'.glb';
-  const promise=loader.loadAsync(url,onProgress).then(gltf=>gltf.scene);
+  const file='anatomy-'+key+'.glb';
+  const promise=loader.loadAsync(LOCAL_MODELS+file,onProgress)
+    .catch(()=>loader.loadAsync('https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/'+file,onProgress))
+    .then(gltf=>gltf.scene);
   modelCache.set(key,promise);
   try{return await promise;}catch(error){modelCache.delete(key);throw error;}
 }
@@ -56,7 +112,7 @@ function rankColor(key,ranks){
   if(!group)return BASE_COLOR;
   let rank=ranks[group]??-1;
   if(group==='upperarms')rank=Math.max(ranks.biceps??-1,ranks.triceps??-1);
-  return rank>=0?ACTIVE_MUSCLE_COLOR:BASE_COLOR;
+  return rank>=0?activeMuscleColor():BASE_COLOR;
 }
 function makeAnatomy(source,ranks){
   const model=source.clone(true);
@@ -84,22 +140,32 @@ function makeAnatomy(source,ranks){
       return;
     }
     let owner=node;
-    while(owner&&owner!==model&&!Object.prototype.hasOwnProperty.call(MUSCLE_GROUP,owner.name))owner=owner.parent;
+    while(owner&&owner!==model&&!isMuscleOwner(owner.name))owner=owner.parent;
     if(!owner||owner===model)return;
-    const color=rankColor(owner.name,ranks);
-    const highlighted=color===ACTIVE_MUSCLE_COLOR;
-    node.material=new THREE.MeshPhysicalMaterial({
-      color,roughness:highlighted?.42:.56,metalness:0,side:THREE.DoubleSide,
-      clearcoat:highlighted?.22:.12,clearcoatRoughness:.62,
-      emissive:highlighted?ACTIVE_MUSCLE_COLOR:'#000000',
-      emissiveIntensity:highlighted?.045:0
-    });
+    node.userData.forgeOwner=owner;
+    if(ZONES()){
+      /* Couleur par sommet : chaque muscle précis garde sa propre couleur (ex. biceps suivi, triceps non suivi). */
+      node.material=new THREE.MeshPhysicalMaterial({
+        color:'#ffffff',vertexColors:true,roughness:.5,metalness:0,side:THREE.DoubleSide,
+        clearcoat:.16,clearcoatRoughness:.62
+      });
+    }else{
+      const color=rankColor(owner.name,ranks);
+      const highlighted=color===activeMuscleColor();
+      node.material=new THREE.MeshPhysicalMaterial({
+        color,roughness:highlighted?.42:.56,metalness:0,side:THREE.DoubleSide,
+        clearcoat:highlighted?.22:.12,clearcoatRoughness:.62,
+        emissive:highlighted?activeMuscleColor():'#000000',
+        emissiveIntensity:highlighted?.045:0
+      });
+    }
     node.renderOrder=1;
     node.castShadow=true;
     node.receiveShadow=true;
     muscleCount++;
   });
   if(!muscleCount)throw new Error('Aucun muscle détecté dans le modèle anatomique.');
+  if(ZONES()){buildZones(model);paintZones(model,ranks,'');model.userData.preciseZones=true;}
   model.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(model);
   const size=bounds.getSize(new THREE.Vector3());
@@ -195,7 +261,7 @@ function mount(container,initial){
   }
   const canvas=renderer.domElement;
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
-  let pointerStartX=0,pointerStartY=0,pointerMoved=false,selectedGroup='';
+  let pointerStartX=0,pointerStartY=0,pointerMoved=false,selectedGroup='',selectedZone='';
   function pointerDown(e){
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture?.(e.pointerId);
     pointerStartX=e.clientX;pointerStartY=e.clientY;pointerMoved=false;
@@ -214,12 +280,29 @@ function mount(container,initial){
     const rect=canvas.getBoundingClientRect();
     pointer.set(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
     raycaster.setFromCamera(pointer,camera);
-    const hit=raycaster.intersectObject(avatar,true)[0];
+    /* Premier muscle touché (le squelette et les organes, masqués, sont ignorés). */
+    const hit=raycaster.intersectObject(avatar,true).find(x=>x.object.visible&&x.object.userData.forgeOwner);
     if(!hit)return;
     let owner=hit.object;
-    while(owner&&owner!==avatar&&!Object.prototype.hasOwnProperty.call(MUSCLE_GROUP,owner.name))owner=owner.parent;
+    while(owner&&owner!==avatar&&!isMuscleOwner(owner.name))owner=owner.parent;
     if(!owner||owner===avatar)return;
-    selectedGroup=MUSCLE_GROUP[owner.name];
+    const zones=hit.object.userData.forgeZones;
+    if(zones&&hit.face&&ZONES()){
+      /* Muscle précis : vote des trois sommets du triangle touché. */
+      const votes=[hit.face.a,hit.face.b,hit.face.c].map(i=>zones[i]);
+      const idx=votes[0]===votes[1]||votes[0]===votes[2]?votes[0]:votes[1];
+      const key=ZKEYS()[idx]||'';
+      const info=ZONES().MUSCLES[key];
+      if(info){
+        selectedZone=key;selectedGroup=info.groupe;
+        paintZones(avatar,ranks,key);
+        container.dataset.selectedMuscle=key;
+        container.dispatchEvent(new CustomEvent('forge-muscle-select',{detail:{muscle:info.groupe,zone:key,nom:info.nom,detail:info.detail,structure:owner.name}}));
+        return;
+      }
+    }
+    selectedGroup=MUSCLE_GROUP[owner.name]||'';
+    if(!selectedGroup)return;
     avatar.traverse(node=>{
       if(!node.isMesh||!node.material?.emissive)return;
       let part=node;

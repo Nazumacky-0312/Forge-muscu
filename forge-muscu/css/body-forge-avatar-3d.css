@@ -70,3 +70,9 @@
   .forge-avatar-3d-stage{border-radius:18px}
   .forge-avatar-3d-stage:after{top:11px;left:11px}
 }
+
+/* V2 : rôle du muscle précis touché sur le modèle 3D. */
+.forge-avatar-muscle-role{margin:0;line-height:1.45}
+.forge-avatar-muscle-group{margin:0}
+/* Les boutons de zoom restent visibles au-dessus du menu du bas quand on les fait défiler. */
+.forge-avatar-3d-zoom .forge-avatar-choice{scroll-margin-top:150px;scroll-margin-bottom:100px}

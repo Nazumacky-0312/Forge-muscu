@@ -31,7 +31,9 @@ Parcours couverts :
 - conservation de ces champs après rechargement ;
 - exclusion des séries d'échauffement du volume de travail ;
 - pause du minuteur, rechargement et reprise ;
-- ouverture du profil et présence du mode hors ligne malgré le module cloud facultatif.
+- ouverture du profil hors ligne et présence de la sauvegarde complète (aucun service en ligne).
+
+`tests/sauvegarde-complete-smoke.cjs` crée une sauvegarde complète (séances + photo) sur un appareil, la restaure sur un appareil vide, vérifie la copie de sécurité et l'absence de tout appel Supabase.
 
 ## Récupération musculaire
 

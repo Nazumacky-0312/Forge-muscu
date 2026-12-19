@@ -157,7 +157,7 @@
     const payload = JSON.parse(JSON.stringify(app.etat));
     const { data, error } = await state.client.rpc('save_forge_state', {
       p_expected_revision: expectedRevision,
-      p_schema_version: 1,
+      p_schema_version: 2,
       p_payload: payload,
       p_device_id: deviceId()
     });
@@ -172,7 +172,7 @@
     const revision = Number(row && row.saved_revision);
     if (!Number.isFinite(revision) || revision < 1) throw new Error('Réponse de sauvegarde cloud invalide.');
     setRevision(revision);
-    state.remote = { schemaVersion: 1, revision, payload, updatedAt: row.saved_at };
+    state.remote = { schemaVersion: 2, revision, payload, updatedAt: row.saved_at };
     state.message = 'Sauvegarde cloud réussie · révision ' + revision + '.';
     return true;
   }

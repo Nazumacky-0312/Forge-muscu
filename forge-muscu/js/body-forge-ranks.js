@@ -44,7 +44,7 @@
     const best=new Map();
     (state.seances||[]).forEach(session=>(session.exercices||[]).forEach(item=>{
       const ex=FM.EX&&FM.EX[item.exId],name=ex&&ex.nom;
-      if(!name)return;
+      if(!name||ex.mode==='temps')return;
       const profile=classify(name);if(!profile)return;
       (item.series||[]).forEach(set=>{
         const kg=Number(set.kg),reps=Number(set.reps);
@@ -82,7 +82,7 @@
     const exercise=FM.EX&&FM.EX[entry.id];
     return !!exercise&&Array.isArray(exercise[field])&&exercise[field].includes(muscle.key);
   });
-  const AVATAR_ACCENT='#c5f36b',AVATAR_BASE='#87939d';
+  const AVATAR_BASE='#87939d';
   function avatar3D(ranked,settings){
     const rankByMuscle={};
     MUSCLES.forEach(m=>{
@@ -91,7 +91,7 @@
     });
     rankByMuscle.obliques=rankByMuscle.abs??-1;
     const initialSex=settings.sex==='f'?'f':'m';
-    const color=id=>(rankByMuscle[id]??-1)>=0?AVATAR_ACCENT:AVATAR_BASE;
+    const color=id=>(rankByMuscle[id]??-1)>=0?((FM&&FM.couleurAccent)||'#c5f36b'):AVATAR_BASE;
     const figure=(side,sex)=>{
       const female=sex==='f';
       const back=side==='back';
@@ -118,7 +118,7 @@
     const muscleDetails=h('div',{class:'forge-avatar-muscle-details','aria-live':'polite'},
       h('span',{class:'surtitre'},'ANALYSE MUSCULAIRE'),
       h('h3',{},'Sélectionne un muscle'),
-      h('p',{class:'discret'},'Quand le modèle 3D est chargé, touche un groupe musculaire pour afficher ses performances enregistrées.'));
+      h('p',{class:'discret'},'Quand le modèle 3D est chargé, touche un muscle : son nom précis (biceps, triceps, deltoïde latéral…), son rôle et tes performances s’affichent.'));
     const viewControls=h('div',{class:'forge-avatar-3d-views','aria-label':'Orientation de l’avatar'},
       h('button',{type:'button',class:'forge-avatar-choice active','data-view':'front'},'Vue de face'),
       h('button',{type:'button',class:'forge-avatar-choice','data-view':'back'},'Vue de dos'));
@@ -127,8 +127,9 @@
       h('button',{type:'button',class:'forge-avatar-choice','data-zoom':'reset'},'Vue initiale'),
       h('button',{type:'button',class:'forge-avatar-choice','data-zoom':'in','aria-label':'Rapprocher l’avatar'},'+'));
     const legend=h('div',{class:'forge-avatar-legend'},
-      h('span',{class:'forge-avatar-legend-item'},h('i',{style:'background:'+AVATAR_ACCENT}), 'Muscles suivis'),
-      h('span',{class:'forge-avatar-legend-item'},h('i',{style:'background:'+AVATAR_BASE}), 'À développer'));
+      h('span',{class:'forge-avatar-legend-item'},h('i',{style:'background:'+((FM&&FM.couleurAccent)||'#c5f36b')}), 'Muscles suivis'),
+      h('span',{class:'forge-avatar-legend-item'},h('i',{style:'background:'+AVATAR_BASE}), 'À développer'),
+      h('span',{class:'forge-avatar-legend-item'},h('i',{style:'background:#fff2a8'}), 'Muscle touché'));
     const section=h('section',{class:'carte forge-avatar-card forge-bodygraph-card forge-bodygraph-depth'},
       h('div',{class:'forge-card-head'},h('div',{},h('span',{class:'surtitre'},'BODYGRAPH'),h('h2',{},'Tes muscles')),
         h('span',{class:'forge-tag'},'AVATAR 3D')),
@@ -181,14 +182,18 @@
       const related=group==='upperarms'?MUSCLES.filter(m=>m.id==='biceps'||m.id==='triceps'):MUSCLES.filter(m=>m.id===group);
       const entries=ranked.filter(x=>related.some(m=>FM.EX&&FM.EX[x.id]&&FM.EX[x.id].muscles.includes(m.key)));
       const indirect=ranked.filter(x=>related.some(m=>FM.EX&&FM.EX[x.id]&&FM.EX[x.id].secondaires.includes(m.key)));
-      const best=entries[0],label=labels[group]||'Muscle sélectionné';
+      const best=entries[0],precis=event.detail?.nom||'',label=precis||labels[group]||'Muscle sélectionné';
+      /* V2 : le clic donne le muscle précis (ex. Triceps, Deltoïde latéral), son rôle et le groupe suivi. */
       muscleDetails.replaceChildren(
         h('div',{class:'forge-avatar-muscle-detail-head'},
-          h('div',{},h('span',{class:'surtitre'},'GROUPE SÉLECTIONNÉ'),h('h3',{},label)),
+          h('div',{},h('span',{class:'surtitre'},precis?'MUSCLE SÉLECTIONNÉ':'GROUPE SÉLECTIONNÉ'),h('h3',{},label)),
           h('strong',{},best?best.rank.name:'Non classé')),
-        h('p',{class:'discret'},best?'Meilleure performance directe : '+best.name+' · 1RM estimé '+best.oneRm.toFixed(1)+' kg · '+best.score+'/1000 points.':'Aucune performance directe classée pour ce groupe. Enregistre un exercice qui le cible principalement pour obtenir un rang fiable.'),
-        entries.length?h('ul',{class:'forge-avatar-muscle-exercises'},...entries.slice(0,3).map(x=>h('li',{},h('span',{},x.name),h('strong',{},x.rank.name+' · '+x.oneRm.toFixed(1)+' kg')))):null,
-        indirect.length?h('p',{class:'discret forge-avatar-indirect-note'},'Également sollicités indirectement : '+indirect.slice(0,3).map(x=>x.name).join(' · ')+'. Ces exercices ne déterminent pas le rang direct du muscle.'):null
+        precis&&event.detail?.detail?h('p',{class:'forge-avatar-muscle-role'},event.detail.detail):'',
+        precis&&group?h('p',{class:'discret forge-avatar-muscle-group'},'Groupe suivi dans l’app : '+(labels[group]||group)+'.'):'',
+        precis&&!group?h('p',{class:'discret'},'Pas de rang pour ce muscle : aucun exercice de l’app ne le cible en premier. Il travaille en soutien des autres mouvements.'):'',
+        !precis||group?h('p',{class:'discret'},best?'Meilleure performance directe : '+best.name+' · 1RM estimé '+best.oneRm.toFixed(1)+' kg · '+best.score+'/1000 points.':'Aucune performance directe classée pour ce groupe. Enregistre un exercice qui le cible principalement pour obtenir un rang fiable.'):'',
+        entries.length?h('ul',{class:'forge-avatar-muscle-exercises'},...entries.slice(0,3).map(x=>h('li',{},h('span',{},x.name),h('strong',{},x.rank.name+' · '+x.oneRm.toFixed(1)+' kg')))):'',
+        indirect.length?h('p',{class:'discret forge-avatar-indirect-note'},'Également sollicités indirectement : '+indirect.slice(0,3).map(x=>x.name).join(' · ')+'. Ces exercices ne déterminent pas le rang direct du muscle.'):''
       );
     });
     const cleanupObserver=new MutationObserver(()=>{

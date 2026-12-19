@@ -31,7 +31,7 @@
       const day=new Date(time).toLocaleDateString('sv-SE');
       (Array.isArray(session.exercices)?session.exercices:[]).forEach(item=>{
         const exercise=FM.EX&&FM.EX[item.exId];
-        if(!exercise)return;
+        if(!exercise||exercise.mode==='temps')return;
         const values=(Array.isArray(item.series)?item.series:[])
           .filter(set=>set&&set.fait&&set.type!=='echauffement')
           .map(estimate).filter(value=>value!==null);

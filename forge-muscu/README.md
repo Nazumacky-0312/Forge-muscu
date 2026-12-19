@@ -37,7 +37,7 @@ Application web progressive (PWA) en français pour Android, Windows et navigate
 - Sauvegarde/import JSON et fonctionnement hors ligne via service worker.
 - Coach Forge local, sans clé API obligatoire.
 - Illustrations d'exercices intégrées sous forme de ressources WebP.
-- Sauvegarde cloud Supabase facultative par lien e-mail, synchronisation manuelle ou automatique opt-in, gestion explicite des conflits et suppression de la sauvegarde cloud.
+- Sauvegarde complète en un fichier (séances + photos), à envoyer sur Google Drive depuis Profil. Aucun compte ni serveur : rien ne peut être mis en pause.
 
 La version publiée correspond à la branche `main`. Chaque mise à jour passe par les tests automatisés mobile et ordinateur avant le déploiement GitHub Pages. Le détail du projet figure dans [PROGRESS.md](PROGRESS.md) et [TESTS.md](TESTS.md).
 
@@ -45,18 +45,9 @@ La version publiée correspond à la branche `main`. Chaque mise à jour passe p
 
 Le workflow GitHub Pages extrait `forge-muscu.zip`, puis superpose le dossier `forge-muscu/`. L'archive est donc encore une source de référence importante. Ne pas la supprimer ou remplacer le mécanisme de déploiement avant d'avoir migré et testé l'intégralité des modules.
 
-## Supabase
+## Supabase (retiré en v59)
 
-Le projet Supabase Forge Muscu existe en région Paris (`eu-west-3`). Deux migrations créent :
-- un état JSON versionné par utilisateur ;
-- un historique de révisions ;
-- une RPC d'enregistrement avec contrôle optimiste de concurrence ;
-- des politiques RLS par utilisateur ;
-- un bucket privé pour les photos de progression.
-
-Le client cloud est dans `js/cloud-sync.js`. Il utilise uniquement une clé publishable prévue pour le navigateur, jamais une clé `secret` ou `service_role`. L'authentification se fait par lien magique envoyé par e-mail. Il faut encore autoriser l'URL de GitHub Pages dans Supabase > Authentication > URL Configuration ; voir [SUPABASE_SETUP.md](SUPABASE_SETUP.md).
-
-Le stockage photo privé est créé, mais l'interface d'envoi des photos n'est pas encore intégrée. Le cloud ne remplace jamais le stockage local.
+Depuis la v59, l'application n'utilise plus Supabase (le projet gratuit se mettait en pause faute d'activité). La sauvegarde passe par le fichier « Sauvegarde complète » de Profil. `js/cloud-sync.js`, `supabase/` et [SUPABASE_SETUP.md](SUPABASE_SETUP.md) ne sont gardés que comme archive.
 
 ## Documentation de développement
 

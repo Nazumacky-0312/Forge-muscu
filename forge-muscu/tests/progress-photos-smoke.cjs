@@ -35,8 +35,8 @@ const image = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="32" he
         nav: document.querySelector('#menu a[data-vue="progression"]')?.textContent.trim(),
         cards: [...document.querySelectorAll('.forge-progression-card')].map(card => card.getAttribute('href'))
       }));
-      const expectedRoutes = ['#/classement','#/suivi/progres','#/suivi/records','#/suivi/historique','#/profil','#/recuperation','#/nutrition'];
-      if (hub.nav !== 'Progression' || expectedRoutes.some(route => !hub.cards.includes(route)) || hub.cards.length !== 7) {
+      const expectedRoutes = ['#/cycle','#/analyses','#/objectifs','#/mobilite','#/classement','#/suivi/progres','#/suivi/records','#/suivi/historique','#/profil','#/recuperation','#/nutrition'];
+      if (hub.nav !== 'Progression' || expectedRoutes.some(route => !hub.cards.includes(route)) || hub.cards.length !== 11) {
         throw new Error('Hub Progression incomplet sur ' + viewport.name + ' : ' + JSON.stringify(hub));
       }
       await page.evaluate(() => {
@@ -123,9 +123,11 @@ const image = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="32" he
       if (saved.count !== 1 || saved.pose !== 'Profil' || saved.note !== 'Test de progression local') {
         throw new Error('La photo locale ou ses métadonnées ne sont pas conservées sur ' + viewport.name + ' : ' + JSON.stringify(saved));
       }
+      /* Sauvegarde complète depuis la galerie, hors ligne : aucun service en ligne n'est nécessaire. */
       await page.context().setOffline(true);
       await page.locator('.forge-progress-photos-toolbar button').evaluate(button => button.click());
-      await page.waitForFunction(() => document.querySelector('.forge-progress-photos-status')?.textContent.includes('Hors ligne'));
+      await page.waitForFunction(() => document.querySelector('.forge-progress-photos-status')?.textContent.includes('1 photo(s)'));
+      await page.locator('dialog.modale .modale-actions button').last().click();
       await page.context().setOffline(false);
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.locator('.forge-progress-photos').waitFor();

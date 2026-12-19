@@ -8,6 +8,8 @@
   const lire = k => { try { return JSON.parse(ls.getItem(k)); } catch (e) { return null; } };
   const liste = v => (Array.isArray(v) ? v : []);
   const cles = prefixe => { try { return Object.keys(ls).filter(k => k.startsWith(CLE + ':' + prefixe)).sort(); } catch (e) { return []; } };
+  /* V2 : les copies de secours faites par la V1 restent récupérables. */
+  const clesSecours = () => { try { return Object.keys(ls).filter(k => k.startsWith(CLE + ':secours-') || (FM.store.CLE_V1 && k.startsWith(FM.store.CLE_V1 + ':secours-'))).sort(); } catch (e) { return []; } };
 
   /* Import ou restauration cloud qui ferait disparaître des séances : on garde l'ancien état (3 copies max). */
   const sauverAvant = FM.store.sauver;
@@ -32,7 +34,7 @@
     /* Après une remise à zéro, l'état actuel est vierge : on reprend le profil et le programme de la copie. */
     const vierge = !liste(actuel.seances).length && !actuel.active;
     const base = vierge ? Object.assign({}, actuel, copie) : Object.assign({}, actuel);
-    ['seances', 'cardio', 'mesures', 'nutrition'].forEach(c => { base[c] = unir(c); });
+    ['seances', 'cardio', 'mesures', 'nutrition', 'exosPerso', 'objectifs', 'mobilite'].forEach(c => { base[c] = unir(c); });
     base.seances.sort((a, b) => a.debut - b.debut);
     base.cibles = Object.assign({}, copie.cibles, actuel.cibles);
     base.active = actuel.active || copie.active || null;
@@ -43,7 +45,7 @@
   /* Copie de secours qui contient le plus de données absentes de l'état actuel. */
   FM.chercherRecuperation = function (etat) {
     let meilleure = null;
-    for (const cle of cles('secours-')) {
+    for (const cle of clesSecours()) {
       try {
         const copie = FM.normaliser(lire(cle));
         const manque = champ => { const ids = new Set(liste(etat[champ]).map(x => x.id)); return liste(copie[champ]).filter(x => !ids.has(x.id)).length; };

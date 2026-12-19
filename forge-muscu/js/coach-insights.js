@@ -43,7 +43,7 @@
         if(!exercise)return;
         const sets=workingSets(item);
         if(!sets.length)return;
-        const valid=sets.map(set=>({set,oneRm:estimatedMax(set)})).filter(row=>row.oneRm!==null);
+        const valid=exercise.mode==='temps'?[]:sets.map(set=>({set,oneRm:estimatedMax(set)})).filter(row=>row.oneRm!==null);
         const best=valid.reduce((top,row)=>!top||row.oneRm>top.oneRm?row:top,null);
         if(!history.has(item.exId))history.set(item.exId,new Map());
         const exposures=history.get(item.exId);

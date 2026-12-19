@@ -180,7 +180,7 @@ const detailBefore=F.vues.exercice;
 F.vues.exercice=function(app,id){
  const v=detailBefore(app,id),ex=F.EX[id];if(!ex)return v;
  const t=v.querySelector('h1');
- if(t)t.after(F.carte(h('div',{class:'exercise-demo'},F.animationExercice(ex,false),h('p',{class:'discret'},'Illustration 3D du mouvement.'))),F.btn('Demander au coach',()=>ouvrirPageCoach(ex,app),'primaire geant'));
+ if(t)t.after((()=>{const v=F.animationExercice(ex,false);return F.carte(h('div',{class:'exercise-demo'},v,h('p',{class:'discret'},v&&v.classList.contains('forge-exercise-2d-tenue')?'Démonstration 2D : position à tenir.':'Démonstration 2D : position de départ puis position finale, en boucle.')))})(),F.btn('Demander au coach',()=>ouvrirPageCoach(ex,app),'primaire geant'));
  return v;
 };
 const sessionBefore=F.vues.seance;

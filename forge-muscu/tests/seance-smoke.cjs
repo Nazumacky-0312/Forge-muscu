@@ -33,9 +33,6 @@ const mime = {
     for (const viewport of [{ width: 390, height: 844, name: 'mobile' }, { width: 1365, height: 900, name: 'desktop' }]) {
       const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } });
       page.setDefaultTimeout(8000);
-      /* Le classement en ligne est testé côté Supabase séparément ; le smoke test UI utilise un flux vide déterministe. */
-      await page.route('https://xqvmfdvzgywinddxkbdl.supabase.co/rest/v1/body_forge_leaderboard**', route =>
-        route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
       /* La séance est un smoke test UI hors ligne : les modèles GLB externes
          sont neutralisés ici ; leur rendu réel est vérifié dans exercise-3d-smoke. */
       await page.route(/cdn\.jsdelivr\.net\/gh\/alcazardaas\/kimorel@[^/]+\/assets\/exercises\/[^/]+\.glb/i, route =>
@@ -151,8 +148,10 @@ const mime = {
           throw new Error('Les trois séances du programme doivent proposer un démarrage direct.');
         }
         const vignettes3D = await page.locator('.forge-program-exercise-thumb').count();
-        if (vignettes3D !== 18) {
-          throw new Error('Vignettes 3D du programme : ' + vignettes3D + '/18.');
+        /* V2 : une vignette 2D par exercice du programme (toutes les illustrations sont cadrées). */
+        const attendues = await page.evaluate(() => FM.app.etat.programme.jours.reduce((n, j) => n + j.items.length, 0));
+        if (vignettes3D !== attendues) {
+          throw new Error('Vignettes 3D du programme : ' + vignettes3D + '/' + attendues + '.');
         }
         await page.goto(`http://127.0.0.1:${port}/#/accueil`, { waitUntil: 'domcontentloaded' });
         await page.getByRole('button', { name: 'Commencer ma séance' }).waitFor();
@@ -372,18 +371,20 @@ const mime = {
             const stage = thumb.querySelector('.forge-exercise-2d-stage');
             if (!stage) return false;
             const images = [...stage.querySelectorAll('img')];
-            const loadedFrames = images.length >= 2 && images.every(image => image.complete && image.naturalWidth > 0);
+            const loadedFrames = images.length >= 1 && images.every(image => image.complete && image.naturalWidth > 0);
             const vectorOrLegacy = !!stage.querySelector('svg') || (thumb.classList.contains('forge-exercise-2d-legacy') && stage.children.length > 0);
             return loadedFrames || vectorOrLegacy;
           });
         }, null, { timeout: 20000 });
 
-        /* Le profil et le mode local restent accessibles hors ligne, même avec le cloud configuré. */
+        /* Le profil et la sauvegarde complète restent accessibles hors ligne (aucun service en ligne). */
         await page.context().setOffline(true);
         await page.evaluate(() => window.FM.app.aller('#/profil'));
-        await page.locator('.forge-cloud-card').waitFor();
-        const cloudStatus = await page.locator('.forge-cloud-status').innerText();
-        if (!cloudStatus.includes('Hors ligne')) throw new Error('Le mode hors ligne ne préserve pas l’accès au profil cloud/local : ' + cloudStatus);
+        await page.locator('.forge-backup-card').waitFor();
+        const backupText = await page.locator('.forge-backup-card').innerText();
+        if (!backupText.includes('Créer ma sauvegarde complète') || !backupText.includes('Restaurer une sauvegarde complète')) throw new Error('Sauvegarde complète absente du profil hors ligne : ' + backupText);
+        if (await page.locator('.forge-backup-card').evaluate(el => /supabase/i.test(document.body.innerHTML))) throw new Error('Une mention de Supabase reste visible dans le profil.');
+        await page.context().setOffline(false);
       } catch (error) {
         const body = await page.locator('body').innerText().catch(() => '[body inaccessible]');
         const html = await page.locator('html').evaluate(el => el.outerHTML).catch(() => '[html inaccessible]');

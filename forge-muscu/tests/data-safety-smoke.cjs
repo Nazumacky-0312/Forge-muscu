@@ -35,8 +35,8 @@ const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
       assert.deepEqual(await page.evaluate(() => [FM.app.etat.seances.length, FM.app.etat.mesures.length, FM.app.etat.mesures[0].poids]), [2, 1, 75]);
       /* 2. Récupération d'un historique mis de côté par l'ancien bug. */
       await page.evaluate(() => {
-        localStorage.setItem('forge-muscu:v1:secours-1', localStorage.getItem('forge-muscu:v1'));
-        const e = FM.etatInitial(); FM.app.etat = e; localStorage.setItem('forge-muscu:v1', JSON.stringify(e));
+        localStorage.setItem('forge-muscu:v2:secours-1', localStorage.getItem('forge-muscu:v2'));
+        const e = FM.etatInitial(); FM.app.etat = e; localStorage.setItem('forge-muscu:v2', JSON.stringify(e));
       });
       await page.reload();
       await page.getByRole('button', { name: 'Récupérer', exact: true }).click();
