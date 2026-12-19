@@ -37,10 +37,44 @@
     lat_elastique: 'band-lateral-raise', face_pull: 'face-pulls',
     pec_deck_inverse: 'reverse-pec-deck', tirage_elastique: 'band-lat-pulldown',
     rowing_poulie: 'seated-cable-row', pompes_serrees: 'diamond-push-up',
-        rowing_serviette: 'towel-row', curl_serviette: 'towel-wring',
-    nordic: 'nordic-hamstring-curl'
+        rowing_serviette: 'towel-row',
+    nordic: 'nordic-hamstring-curl',
+    pompes_piquees: 'pike-push-up', rowing_inverse: 'inverted-row', shrug_elastique: 'cable-shrug',
+    planche: 'plank', planche_lat: 'side-plank', curl_serviette: 'hammer-curls'
   };
+  // Cadrage mesuré sur chaque illustration CC0 (largeur, hauteur, x, y, l, h en pixels) :
+  // la zone garde l'athlète et sa charge entiers, départ et fin compris, avec 5 % de marge.
+  const CADRAGE = {
+    'ab-wheel-rollout':[990,792,0,180,932,597], 'band-bicep-curl':[768,1024,224,0,304,1024], 'band-lat-pulldown':[768,1024,38,129,631,762],
+    'band-lateral-raise':[768,1024,108,200,528,629], 'bench-press':[1536,512,230,0,1096,512], 'bent-over-row':[990,792,128,54,612,738],
+    'bodyweight-squat':[886,886,231,10,558,876], 'bulgarian-split-squat':[886,886,68,0,686,872], 'cable-crunch':[768,1024,0,0,697,953],
+    'cable-fly-high-to-low':[768,1024,22,202,712,596], 'cable-lateral-raise':[886,886,38,0,743,866], 'cable-shrug':[768,1024,0,0,768,1024],
+    'cable-woodchopper':[990,792,65,0,706,792], 'calf-raises':[768,1024,296,0,303,1003], 'chest-press-machine':[990,792,111,0,658,792],
+    'crunches':[1536,512,330,75,850,360], 'dead-bug':[1536,512,203,1,1074,504], 'dead-hang':[1536,1024,428,0,757,1024],
+    'decline-push-up':[990,792,47,284,844,455], 'diamond-push-up':[1536,512,352,4,732,508], 'dips':[768,1024,154,23,440,982],
+    'dumbbell-chest-press':[1536,512,391,0,738,512], 'dumbbell-fly':[1024,768,132,0,731,768], 'dumbbell-reverse-wrist-curl':[768,1024,95,109,586,850],
+    'dumbbell-romanian-deadlift':[886,886,212,0,381,886], 'dumbbell-row':[970,808,103,56,723,709], 'dumbbell-shoulder-press':[768,1024,133,29,549,958],
+    'dumbbell-shrug':[768,1024,185,0,407,1024], 'face-pulls':[886,886,46,0,840,882], 'farmers-walk':[886,886,242,2,440,872],
+    'goblet-squat':[886,886,243,0,347,886], 'hammer-curls':[886,886,271,0,382,886], 'hanging-knee-raise':[768,1024,98,0,615,1013],
+    'hip-thrusts':[990,792,157,209,756,546], 'incline-bench-press':[1536,512,549,2,462,510], 'incline-dumbbell-press':[1024,768,230,21,615,742],
+    'incline-push-up':[886,886,50,104,772,681], 'inverted-row':[1024,768,114,0,781,672], 'lat-pulldown':[886,886,175,0,605,886],
+    'lateral-raises':[990,792,133,0,663,792], 'leg-curl':[1536,512,315,0,809,482], 'leg-press':[768,1024,0,166,768,705],
+    'leg-raises':[1536,512,318,0,870,512], 'nordic-hamstring-curl':[990,792,132,70,730,704], 'overhead-press':[768,1024,116,0,594,1024],
+    'overhead-triceps-extension':[768,1024,220,0,279,1024], 'pallof-press':[990,792,31,0,895,792], 'pec-deck':[886,886,79,0,746,886],
+    'pike-push-up':[940,836,117,226,661,565], 'plank':[1536,1024,130,395,1260,540], 'prone-y-raise':[1024,768,6,135,1018,547],
+    'pull-up':[768,1024,125,12,605,1012], 'push-up':[1536,512,259,18,995,494], 'reverse-curl':[768,1024,51,9,672,1015],
+    'reverse-lunge':[768,1024,65,37,571,907], 'reverse-pec-deck':[886,886,129,2,634,862], 'romanian-deadlift':[970,808,289,0,379,808],
+    'rope-hammer-curl':[768,1024,109,0,583,998], 'seated-cable-row':[990,792,102,0,828,788], 'seated-calf-raise':[886,886,158,35,549,851],
+    'shoulder-press-machine':[768,1024,49,19,656,1005], 'shrugs':[768,1024,20,41,720,980], 'side-plank':[1983,793,425,151,1141,605],
+    'single-leg-glute-bridge':[1536,512,243,7,1043,503], 'squat':[768,1024,233,195,326,649], 'suitcase-carry':[768,1024,95,0,534,1024],
+    'towel-row':[768,1024,49,13,697,951], 'towel-wring':[768,1024,45,0,668,1024], 'tricep-pushdowns':[768,1024,139,0,506,1024],
+    'wrist-curl':[768,1024,73,138,615,792]
+  };
+  const POSE_TENUE = new Set(['dead-hang', 'plank', 'side-plank']);
+
   const NAME_ASSETS = [
+    [/planche laterale|side plank/, 'side-plank'], [/planche|gainage|plank/, 'plank'],
+    [/suspension|dead hang/, 'dead-hang'], [/pompe.*piquee|pike push up/, 'pike-push-up'],
     [/developpe couché.*haltere|dumbbell chest press/, 'dumbbell-chest-press'],
     [/developpe couché au sol.*haltere|floor press/, 'dumbbell-floor-press'],
     [/developpe couché.*barre|bench press/, 'bench-press'],
@@ -77,7 +111,7 @@
   ];
 
   function assetFor(ex) {
-    if (['planche', 'suspension', 'curl_serviette', 'shrug_elastique'].includes(ex.id) || /planche|gainage|suspension|dead hang/.test(normalize(ex.nom || ex.name))) return '';
+    if (ex.asset) return ex.asset;
     if (ID_ASSETS[ex.id]) return ID_ASSETS[ex.id];
     const name = normalize(ex.nom || ex.name);
     for (const [pattern, slug] of NAME_ASSETS) if (pattern.test(name)) return slug;
@@ -124,8 +158,8 @@
         <path class="forge2d-arm-right" d="M200 73 Q223 85 233 111" fill="none" stroke="#d8e2e7" stroke-width="13" stroke-linecap="round"/>
         <path class="forge2d-leg-left" d="M166 111 Q151 145 146 181" fill="none" stroke="#9eafb8" stroke-width="17" stroke-linecap="round"/>
         <path class="forge2d-leg-right" d="M194 111 Q209 145 214 181" fill="none" stroke="#9eafb8" stroke-width="17" stroke-linecap="round"/>
-        <path d="M133 185h25M202 185h25" stroke="#c5f36b" stroke-width="9" stroke-linecap="round"/>
-        <g class="forge2d-prop"><path d="M111 111h-13m0-10v20m-5-15h5m5-5v20m130-10h13m0-10v20m5-15h-5m-5-5v20" stroke="#c5f36b" stroke-width="5" stroke-linecap="round"/></g>
+        <path d="M133 185h25M202 185h25" stroke="#c5f36b" style="stroke:var(--accent,#c5f36b)" stroke-width="9" stroke-linecap="round"/>
+        <g class="forge2d-prop"><path d="M111 111h-13m0-10v20m-5-15h5m5-5v20m130-10h13m0-10v20m5-15h-5m-5-5v20" stroke="#c5f36b" style="stroke:var(--accent,#c5f36b)" stroke-width="5" stroke-linecap="round"/></g>
       </g>
       <text x="180" y="218" text-anchor="middle" fill="#9eafb8" font-size="9" letter-spacing="2">FORGE · MOUVEMENT 2D</text>`;
     return svg;
@@ -141,25 +175,49 @@
     const stage = document.createElement('div');
     stage.className = 'forge-exercise-2d-stage';
     if (asset) {
-      const start = document.createElement('img');
-      const end = document.createElement('img');
-      start.className = 'forge-2d-frame forge-2d-frame-start';
-      end.className = 'forge-2d-frame forge-2d-frame-end';
-      start.alt = ''; end.alt = '';
-      start.loading = compact ? 'lazy' : 'eager'; end.loading = 'lazy';
-      start.src = './images/exercises/' + asset + '/start.webp';
-      end.src = './images/exercises/' + asset + '/end.webp';
+      const cadre = CADRAGE[asset] || (FM.CADRAGE_PLUS || {})[asset];
+      const tenue = POSE_TENUE.has(asset) || (FM.POSES_TENUES_PLUS || []).includes(asset);
+      // Fenêtre au rapport exact de la zone utile : l'athlète remplit le cadre
+      // sans jamais être coupé, quelle que soit la taille de la vignette.
+      const fenetre = document.createElement('div');
+      fenetre.className = 'forge-2d-fenetre';
+      if (cadre) {
+        const [W, H, x, y, l, h] = cadre;
+        root.style.setProperty('--forge-2d-ratio', (l / h).toFixed(4));
+        fenetre.dataset.cadre = 'mesure';
+        fenetre.style.setProperty('--fx', (-x / l * 100).toFixed(3) + '%');
+        fenetre.style.setProperty('--fy', (-y / h * 100).toFixed(3) + '%');
+        fenetre.style.setProperty('--fw', (W / l * 100).toFixed(3) + '%');
+        fenetre.style.setProperty('--fh', (H / h * 100).toFixed(3) + '%');
+      } else {
+        fenetre.dataset.cadre = 'image-entiere';
+      }
+      const images = (tenue ? ['hold'] : ['start', 'end']).map(nom => {
+        const img = document.createElement('img');
+        img.className = 'forge-2d-frame forge-2d-frame-' + (nom === 'hold' ? 'hold' : nom);
+        img.alt = '';
+        img.decoding = 'async';
+        img.loading = compact ? 'lazy' : 'eager';
+        img.src = './images/exercises/' + asset + '/' + nom + '.webp';
+        return img;
+      });
       let failed = false;
       const useFallback = () => {
         if (failed || !stage.isConnected) return;
         failed = true;
+        root.style.removeProperty('--forge-2d-ratio');
+        root.classList.remove('forge-exercise-2d-tenue');
         stage.replaceChildren(svgFallback(ex, motion));
         root.dataset.source = 'vector-fallback';
+        const commandes = root.querySelector('.forge-exercise-2d-controls');
+        if (commandes) commandes.hidden = false;
       };
-      start.addEventListener('error', useFallback, { once: true });
-      end.addEventListener('error', useFallback, { once: true });
-      stage.append(start, end);
+      images.forEach(img => img.addEventListener('error', useFallback, { once: true }));
+      fenetre.append(...images);
+      stage.append(fenetre);
       root.dataset.source = 'cc0-2d-frames';
+      root.dataset.asset = asset;
+      if (tenue) root.classList.add('forge-exercise-2d-tenue');
     } else {
       stage.append(svgFallback(ex, motion));
       root.dataset.source = 'vector-fallback';
@@ -195,6 +253,8 @@
         play.setAttribute('aria-pressed', 'false');
       });
       controls.append(play, restart);
+      // Pose tenue = une seule image fixe : pas de bouton Pause inutile.
+      if (root.classList.contains('forge-exercise-2d-tenue')) controls.hidden = true;
       root.append(controls);
     }
     return root;

@@ -1,3 +1,5 @@
+> **Archive — plus utilisé depuis la v59 (16/12/2026).** L'application ne contacte plus Supabase. Voir « Sauvegarde complète » dans Profil.
+
 # Supabase — Forge Muscu
 
 ## Projet existant

@@ -10,6 +10,12 @@ if (!avatarSource.includes('function scheduleAnimation()') || !avatarSource.incl
   throw new Error('Body Forge doit suspendre son rendu hors écran et en arrière-plan, puis le reprendre au retour.');
 }
 
+/* Le moteur 3D et les modèles sont fournis avec l'appli : plus de dépendance au CDN. */
+for (const f of ['vendor/three-0.160.0/three.module.min.js', 'vendor/three-0.160.0/GLTFLoader.js', 'vendor/three-0.160.0/BufferGeometryUtils.js', 'vendor/three-0.160.0/meshopt_decoder.module.js', 'models/open-anatomy/anatomy-male.glb', 'models/open-anatomy/anatomy-female.glb']) {
+  if (!fs.existsSync(path.join(root, f))) throw new Error('Fichier 3D local manquant : ' + f);
+}
+if (!avatarSource.includes("'local','esm','jsdelivr'") || !avatarSource.includes('LOCAL_MODELS+file')) throw new Error('Body Forge doit charger le moteur et le modèle locaux en premier.');
+
 (async () => {
   const server = http.createServer((req, res) => {
     const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1:' + port).pathname);
@@ -109,6 +115,24 @@ if (!avatarSource.includes('function scheduleAnimation()') || !avatarSource.incl
     const tricepsDetails = await page.locator('.forge-avatar-muscle-details').innerText();
     if (!tricepsDetails.includes(expectedBenchName) || !tricepsDetails.includes('indirectement') || !tricepsDetails.includes('Non classé')) {
       throw new Error('Body Forge doit afficher le développé couché comme sollicitation indirecte des triceps, sans lui attribuer leur rang : ' + tricepsDetails);
+    }
+    /* V2 : un clic sur le modèle donne le muscle précis (ex. Triceps, et non « Bras »). */
+    const zonesOk = await page.evaluate(() => {
+      const Z = window.ForgeMuscleZones;
+      if (!Z) return 'module des zones absent';
+      const box = { min: { x: 0.13, y: 1.04, z: -0.08 }, max: { x: 0.235, y: 1.42, z: 0.008 } };
+      const avant = Z.zone('upper_arm_muscles_l', { x: 0.18, y: 1.25, z: 0.0 }, { x: 0, y: 0, z: 1 }, box);
+      const arriere = Z.zone('upper_arm_muscles_l', { x: 0.18, y: 1.25, z: -0.075 }, { x: 0, y: 0, z: -1 }, box);
+      return avant === 'biceps' && arriere === 'triceps' ? '' : avant + ' / ' + arriere;
+    });
+    if (zonesOk) throw new Error('Découpage du bras incorrect : ' + zonesOk);
+    await page.evaluate(() => {
+      const info = window.ForgeMuscleZones.MUSCLES.triceps;
+      document.querySelector('.forge-avatar-3d-stage').dispatchEvent(new CustomEvent('forge-muscle-select', { detail: { muscle: info.groupe, zone: 'triceps', nom: info.nom, detail: info.detail } }));
+    });
+    const preciseDetails = await page.locator('.forge-avatar-muscle-details').innerText();
+    if (!/MUSCLE SÉLECTIONNÉ/i.test(preciseDetails) || !preciseDetails.includes('Triceps') || !preciseDetails.includes('tend le coude') || preciseDetails.includes('Bras') || /\bnull\b|undefined/.test(preciseDetails)) {
+      throw new Error('Le panneau doit nommer le muscle précis et son rôle : ' + preciseDetails);
     }
     const zoomControls = page.locator('.forge-avatar-3d-zoom');
     await zoomControls.waitFor({ state: 'attached' });

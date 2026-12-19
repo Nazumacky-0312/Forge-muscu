@@ -9,6 +9,7 @@
     travail: 'Travail',
     echauffement: 'Échauffement',
     degressive: 'Dégressive',
+    repospause: 'Repos-pause',
     echec: 'À l’échec',
     tension: 'Temps sous tension',
     distance: 'Distance'
@@ -71,8 +72,8 @@
 
   /* Les séries d'échauffement ne gonflent ni les records, ni le volume de travail, ni la double progression. */
   const statsOriginal = FM.stats;
-  FM.stats = function (series) {
-    return statsOriginal((series || []).filter(s => s.type !== 'echauffement'));
+  FM.stats = function (series, ex) {
+    return statsOriginal((series || []).filter(s => s.type !== 'echauffement'), ex);
   };
   const historiqueOriginal = FM.historiqueExercice;
   FM.historiqueExercice = function (seances, exId) {

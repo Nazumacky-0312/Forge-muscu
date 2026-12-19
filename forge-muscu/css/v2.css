@@ -1,0 +1,13 @@
+/* V2 : analyses, objectifs, mobilité, départs de séance. */
+.forge-v2-departs { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.forge-v2-departs .btn { width: 100%; min-width: 0; white-space: normal; }
+.forge-v2-equilibre { display: grid; gap: .7rem; margin-top: .5rem; }
+.forge-v2-ligne-tete { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; font-size: .92rem; }
+.forge-v2-ligne-tete span { opacity: .8; }
+.forge-v2-piste { position: relative; height: .55rem; border-radius: 99px; background: rgba(255,255,255,.08); margin: .35rem 0; overflow: visible; }
+.forge-v2-piste i { display: block; height: 100%; border-radius: 99px; background: var(--accent, #b8f25c); }
+.forge-v2-piste b { position: absolute; top: -.2rem; width: 2px; height: .95rem; background: #fff; opacity: .7; }
+.forge-v2-ligne.bas .forge-v2-piste i { background: #f2b25c; }
+.forge-v2-ligne.haut .forge-v2-piste i { background: #7fb8ff; }
+.forge-v2-chrono { display: block; font-size: 3rem; text-align: center; margin: .8rem 0; font-variant-numeric: tabular-nums; }
+@media (max-width: 340px) { .forge-v2-departs { grid-template-columns: 1fr; } }

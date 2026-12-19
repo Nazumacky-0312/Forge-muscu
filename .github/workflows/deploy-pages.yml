@@ -106,6 +106,15 @@ jobs:
       - name: Test exercise progression statistics on mobile and desktop
         run: FORGE_SITE=public node forge-muscu/tests/stats-exercise-trends-smoke.cjs
 
+      - name: Test V2 data migration and features
+        run: FORGE_SITE=public node forge-muscu/tests/v2-smoke.cjs
+
+      - name: Test V3 cycles, plateaus and settings
+        run: FORGE_SITE=public node forge-muscu/tests/v3-smoke.cjs
+
+      - name: Test complete backup file
+        run: FORGE_SITE=public node forge-muscu/tests/sauvegarde-complete-smoke.cjs
+
 
       - name: Save browser screenshots
         if: always()
