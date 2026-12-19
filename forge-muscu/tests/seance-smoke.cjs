@@ -128,7 +128,7 @@ const mime = {
           throw new Error('Le fallback média miniature doit rester compact et lisible : ' + JSON.stringify(mediaFallbackStyle));
         }
         const exerciseName = await firstExercise.locator('strong').innerText();
-        await page.screenshot({ path: `/tmp/forge-seance-${viewport.name}-exercices.png`, fullPage: true });
+        await page.screenshot({ path: `/tmp/forge-seance-${viewport.name}-exercices.png`, fullPage: true, timeout: 30000, animations: 'disabled' });
         await firstExercise.click();
         await page.waitForURL('**/#/exercice/**');
         await page.getByRole('heading', { name: exerciseName }).waitFor();
